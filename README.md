@@ -76,13 +76,15 @@ docker compose -f infra/compose/docker-compose.dev.yml --env-file .env ps
 
 | 服务 | 地址 |
 |---|---|
-| Caddy 占位页 | http://localhost:8080 |
+| Caddy 站点预览（`apps/web/dist`） | http://localhost:8080 |
 | API 健康检查 | http://localhost:8080/healthz |
 | API 就绪检查 | http://localhost:8080/readyz |
 | API 能力接口 | http://localhost:8080/api/v1/capabilities |
 | 公开衍生图 | `http://localhost:8080/assets/...` |
 | 管理后台（开发服务器） | http://localhost:5173 |
 | PostgreSQL | `localhost:5432` |
+
+若 8080 被系统保留，可在 `.env` 设 `CADDY_PORT=18080`，上面的地址相应替换。Caddy 的 `/srv` 直接挂载 `apps/web/dist`，所以需要先构建前端。
 
 停止服务：
 
@@ -171,7 +173,7 @@ pnpm --filter @twilightlog/web dev     # http://127.0.0.1:4321
 pnpm --filter @twilightlog/web build   # 输出 apps/web/dist
 ```
 
-构建默认从 `http://localhost:8080` 拉取数据，可用 `API_BASE_URL` 指向其他 API，用 `SITE_URL` 指定 canonical 域名。开发服务器会缓存预渲染页面，修改种子或 API 数据后需重启 `pnpm dev:web` 才能看到新内容。
+构建默认从 `http://localhost:8080` 拉取数据，可用 `API_BASE_URL` 指向其他 API，用 `SITE_URL` 指定 canonical 域名。推荐用 `make frontend-build`（默认 `API_BASE_URL=http://localhost:18080`）。构建期间 API 必须可访问，否则页面会静默回退为空数据。开发服务器会缓存预渲染页面，修改种子或 API 数据后需重启 `pnpm dev:web` 才能看到新内容。
 
 ### 认证接口
 
@@ -363,6 +365,48 @@ npx playwright screenshot "data:text/html,<h1>OK</h1>" .screenshots/check.png
 - 提交信息使用 Conventional Commits，例如 `feat: 增加文章列表接口`。
 - 提交前确认没有 `.env`、密钥、上传文件或大体积压缩包。
 - PR 使用 `.github/pull_request_template.md` 中的检查项。
+
+## 部署（单机 Docker）
+
+生产配置在 `infra/compose/docker-compose.prod.yml`，由 Caddy 提供 HTTPS、静态站点与 `/api`、`/assets` 反向代理。前端在本地或 CI 构建，服务器只接收 `dist`，不运行 Node。
+
+1. 准备环境变量：
+
+```powershell
+Copy-Item .env.production.example .env.production
+# 至少修改 SITE_DOMAIN、ADMIN_DOMAIN、ACME_EMAIL、
+# POSTGRES_PASSWORD、JWT_SECRET
+```
+
+2. 在本地/CI 构建前端（构建机需要能访问 API）：
+
+```powershell
+$env:API_BASE_URL = "http://<api-host>:18080"
+$env:SITE_URL = "https://www.twilightlog.com"
+pnpm -r build
+```
+
+Linux/macOS 或 CI 可以直接用 `make frontend-build API_BASE_URL=... SITE_URL=...`。把 `apps/web/dist` 与 `apps/admin/dist` 同步到服务器的仓库目录。
+
+3. 启动服务：
+
+```powershell
+docker compose -f infra/compose/docker-compose.prod.yml --env-file .env.production up -d --build
+docker compose -f infra/compose/docker-compose.prod.yml --env-file .env.production ps
+```
+
+4. 首次初始化（数据库迁移由 API 启动时自动执行）：
+
+```powershell
+docker exec -it twilightlog-api /app/admin create --username admin --email you@example.com --password '<强密码>' --role super_admin
+docker exec -it twilightlog-api /app/seed
+```
+
+说明：
+
+- 生产 compose 只暴露 80/443，PostgreSQL 不对外；上传文件暂存在 `twilightlog_prod_uploads` 卷。
+- 本地图片处理只允许非 `production` 运行，因此默认 `APP_ENV=staging`；接入 OSS + FC 后再改为 `production`。
+- 域名需要提前解析到服务器，并放行 80/443；Caddy 会自动申请证书。
 
 ## 云资源待办
 

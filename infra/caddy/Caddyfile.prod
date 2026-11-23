@@ -1,0 +1,50 @@
+{
+	admin off
+	email {$ACME_EMAIL}
+}
+
+{$APEX_DOMAIN:twilightlog.com} {
+	redir https://{$SITE_DOMAIN:www.twilightlog.com}{uri} 301
+}
+
+{$SITE_DOMAIN:www.twilightlog.com} {
+	encode zstd gzip
+
+	handle /api/* {
+		reverse_proxy api:8080
+	}
+	handle /assets/* {
+		reverse_proxy api:8080
+	}
+	handle /healthz {
+		reverse_proxy api:8080
+	}
+	handle /readyz {
+		reverse_proxy api:8080
+	}
+	handle {
+		root * /srv/www
+		file_server
+	}
+}
+
+{$ADMIN_DOMAIN:admin.twilightlog.com} {
+	encode zstd gzip
+
+	handle /api/* {
+		reverse_proxy api:8080
+	}
+	handle /assets/* {
+		reverse_proxy api:8080
+	}
+	handle {
+		root * /srv/admin
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+# www.admin 为双级子域，仅作别名，统一 301 到正式后台域名。
+{$ADMIN_WWW_DOMAIN:www.admin.twilightlog.com} {
+	redir https://{$ADMIN_DOMAIN:admin.twilightlog.com}{uri} 301
+}

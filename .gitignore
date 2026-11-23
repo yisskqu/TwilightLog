@@ -1,7 +1,11 @@
 # Local env
 .env
 .env.local
+.env.production
 .env.*.local
+
+# Private keys
+*.pem
 
 # Dependencies
 node_modules/

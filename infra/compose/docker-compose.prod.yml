@@ -1,0 +1,112 @@
+# 单机生产部署：Caddy + API + PostgreSQL。
+# 前端产物在部署前构建完成（服务器上不跑 Node）：
+#   make frontend-build
+# 启动：
+#   docker compose -f infra/compose/docker-compose.prod.yml --env-file .env.production up -d --build
+
+name: twilightlog
+
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE:-postgres:16-alpine}
+    container_name: twilightlog-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-twilightlog}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
+      POSTGRES_DB: ${POSTGRES_DB:-twilightlog}
+      TZ: Asia/Shanghai
+    volumes:
+      - twilightlog_prod_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-twilightlog} -d ${POSTGRES_DB:-twilightlog}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    security_opt:
+      - no-new-privileges:true
+
+  api:
+    build:
+      context: ../..
+      dockerfile: services/api/Dockerfile
+      args:
+        GO_IMAGE: ${GO_IMAGE:-golang:1.27-alpine}
+        RUNTIME_IMAGE: ${RUNTIME_IMAGE:-alpine:3.22}
+        GOPROXY: ${GOPROXY:-https://goproxy.cn,direct}
+        GOSUMDB: ${GOSUMDB:-sum.golang.google.cn}
+    container_name: twilightlog-api
+    restart: unless-stopped
+    environment:
+      # 本地图片处理仅支持非 production 运行；接入 OSS/FC 后再改为 production。
+      APP_ENV: ${APP_ENV:-staging}
+      HTTP_ADDR: ":8080"
+      DATABASE_URL: "postgres://${POSTGRES_USER:-twilightlog}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-twilightlog}?sslmode=disable"
+      RUN_MIGRATIONS: "true"
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set}
+      ACCESS_TOKEN_TTL: ${ACCESS_TOKEN_TTL:-15m}
+      REFRESH_TOKEN_TTL: ${REFRESH_TOKEN_TTL:-720h}
+      REFRESH_TOKEN_TTL_SHORT: ${REFRESH_TOKEN_TTL_SHORT:-24h}
+      COOKIE_SECURE: "true"
+      COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://${SITE_DOMAIN},https://${ADMIN_DOMAIN}}
+      PUBLIC_ORIGIN: https://${SITE_DOMAIN}
+      ADMIN_ORIGIN: https://${ADMIN_DOMAIN}
+      STORAGE_DRIVER: local
+      LOCAL_STORAGE_ROOT: /app/var/uploads
+      ASSET_BASE_URL: https://${SITE_DOMAIN}/assets
+      API_BASE_URL: http://api:8080
+      MEDIA_SIGNING_SECRET: ${MEDIA_SIGNING_SECRET:-}
+      MEDIA_PROCESSOR: ${MEDIA_PROCESSOR:-local}
+      MEDIA_PROCESS_ASYNC: ${MEDIA_PROCESS_ASYNC:-true}
+      MEDIA_BATCH_LIMIT: ${MEDIA_BATCH_LIMIT:-20}
+      MEDIA_MAX_ARTICLE_BYTES: ${MEDIA_MAX_ARTICLE_BYTES:-5242880}
+      MEDIA_MAX_PHOTO_BYTES: ${MEDIA_MAX_PHOTO_BYTES:-52428800}
+      TZ: Asia/Shanghai
+    volumes:
+      - twilightlog_prod_uploads:/app/var/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    security_opt:
+      - no-new-privileges:true
+
+  caddy:
+    image: ${CADDY_IMAGE:-caddy:2-alpine}
+    container_name: twilightlog-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN}
+      APEX_DOMAIN: ${APEX_DOMAIN:-twilightlog.com}
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - ../caddy/Caddyfile.prod:/etc/caddy/Caddyfile:ro
+      - ../../apps/web/dist:/srv/www:ro
+      - ../../apps/admin/dist:/srv/admin:ro
+      - twilightlog_prod_caddy_data:/data
+      - twilightlog_prod_caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  twilightlog_prod_pgdata:
+  twilightlog_prod_caddy_data:
+  twilightlog_prod_caddy_config:
+  twilightlog_prod_uploads:

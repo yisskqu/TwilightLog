@@ -16,6 +16,5 @@ packages/*/node_modules
 packages/*/dist
 services/api/bin
 services/api/api
-infra/caddy/site
 *.zip
 *.log
