@@ -22,6 +22,7 @@ import (
 
 func main() {
 	owner := flag.String("owner", "", "内容归属用户名；默认取第一个管理员账号")
+	bulk := flag.Int("bulk", 0, "每个摄影专栏额外生成的测试相册数量（每个相册 4 张照片）")
 	flag.Parse()
 
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelWarn}))
@@ -53,7 +54,9 @@ func main() {
 		fail("初始化存储失败: %v", err)
 	}
 
-	stats, err := seed.Run(ctx, pool, backend, ownerID, logger)
+	stats, err := seed.Run(ctx, pool, backend, ownerID, logger, seed.Options{
+		BulkAlbumsPerColumn: *bulk,
+	})
 	if err != nil {
 		fail("导入种子数据失败: %v", err)
 	}

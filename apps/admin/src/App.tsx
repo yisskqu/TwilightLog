@@ -6,6 +6,7 @@ import { AdminHome } from "./pages/AdminHome";
 import { AuditPage } from "./pages/AuditPage";
 import { ContentEditorPage } from "./pages/ContentEditorPage";
 import { ForbiddenPage } from "./pages/ForbiddenPage";
+import { HomeAlbumsPage } from "./pages/HomeAlbumsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { MediaTestPage } from "./pages/MediaTestPage";
 import { NotificationsPage } from "./pages/NotificationsPage";
@@ -81,6 +82,7 @@ export default function App() {
             <Route path="content/:type/:id" element={<ContentEditorPage />} />
             <Route path="reviews" element={<ReviewPage />} />
             <Route path="recommendations" element={<RecommendationsPage />} />
+            <Route path="home-albums" element={<HomeAlbumsPage />} />
             <Route path="recycle" element={<RecycleBinPage />} />
             <Route path="notifications" element={<NotificationsPage />} />
             <Route path="tags" element={<TagsPage />} />

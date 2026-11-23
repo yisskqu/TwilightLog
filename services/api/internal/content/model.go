@@ -217,6 +217,24 @@ type RecommendationConfig struct {
 	AutoFill bool
 }
 
+// HomeAlbumCard is one curated home page album. Empty copy fields fall back to
+// the album's title, location and description.
+type HomeAlbumCard struct {
+	Title       string
+	Subtitle    string
+	Description string
+	Album       Album
+}
+
+// HomeAlbumsConfig is the published home page album section.
+type HomeAlbumsConfig struct {
+	Title       string
+	Subtitle    string
+	Description string
+	Count       int
+	Items       []HomeAlbumCard
+}
+
 // Page is the shared pagination envelope.
 type Page[T any] struct {
 	Items      []T `json:"items"`

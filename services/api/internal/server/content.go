@@ -160,6 +160,47 @@ type recommendationsResponse struct {
 	AutoFill bool                     `json:"autoFill"`
 }
 
+type homeAlbumCardResponse struct {
+	Title       string        `json:"title"`
+	Subtitle    string        `json:"subtitle"`
+	Description string        `json:"description"`
+	Album       albumResponse `json:"album"`
+}
+
+type homeAlbumsResponse struct {
+	Title       string                  `json:"title"`
+	Subtitle    string                  `json:"subtitle"`
+	Description string                  `json:"description"`
+	Count       int                     `json:"count"`
+	Items       []homeAlbumCardResponse `json:"items"`
+}
+
+func homeAlbumsHandler(svc *content.Service, mediaSvc *media.Service) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		config, err := svc.HomeAlbums(r.Context())
+		if err != nil {
+			writeContentError(w, r, err)
+			return
+		}
+		result := homeAlbumsResponse{
+			Title:       config.Title,
+			Subtitle:    config.Subtitle,
+			Description: config.Description,
+			Count:       config.Count,
+			Items:       make([]homeAlbumCardResponse, 0, len(config.Items)),
+		}
+		for _, item := range config.Items {
+			result.Items = append(result.Items, homeAlbumCardResponse{
+				Title:       item.Title,
+				Subtitle:    item.Subtitle,
+				Description: item.Description,
+				Album:       newAlbumResponse(mediaSvc, item.Album),
+			})
+		}
+		httpx.WriteJSONETag(w, r, result)
+	}
+}
+
 func recommendationsHandler(svc *content.Service, mediaSvc *media.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))

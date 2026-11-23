@@ -699,6 +699,20 @@ paths:
                 $ref: "#/components/schemas/HomeRecommendations"
         "304":
           description: 内容未修改
+  /api/v1/home/albums:
+    get:
+      tags: [content]
+      summary: 首页相册区配置
+      operationId: getHomeAlbums
+      responses:
+        "200":
+          description: 管理员配置的相册区文案与相册列表
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HomeAlbums"
+        "304":
+          description: 内容未修改
   /api/v1/article-columns:
     get:
       tags: [content]
@@ -1470,6 +1484,59 @@ paths:
       responses:
         "200":
           description: 公开可见的候选内容
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CandidateList"
+  /api/v1/admin/home-albums:
+    get:
+      tags: [recommendation]
+      summary: 读取首页相册区配置
+      operationId: getHomeAlbumSettings
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: 相册区文案、数量与已选相册
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HomeAlbumSettings"
+    put:
+      tags: [recommendation]
+      summary: 保存首页相册区配置
+      operationId: saveHomeAlbumSettings
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HomeAlbumSettings"
+      responses:
+        "200":
+          description: 已保存
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+        "400":
+          description: 数量超限、选择重复或相册不可见
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/admin/home-albums/candidates:
+    get:
+      tags: [recommendation]
+      summary: 可选首页相册
+      operationId: listHomeAlbumCandidates
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: 公开可见的候选相册
           content:
             application/json:
               schema:
@@ -2348,6 +2415,41 @@ components:
         autoFill:
           type: boolean
           description: 未手工配置时是否用最新公开内容补位
+    HomeAlbumCard:
+      type: object
+      required: [title, subtitle, description, album]
+      properties:
+        title:
+          type: string
+          description: 卡片主标题，未覆盖时取相册标题
+        subtitle:
+          type: string
+          description: 卡片副标题，未覆盖时取拍摄地点
+        description:
+          type: string
+          description: 卡片简介，未覆盖时取相册描述
+        album:
+          $ref: "#/components/schemas/Album"
+    HomeAlbums:
+      type: object
+      required: [title, subtitle, description, count, items]
+      properties:
+        title:
+          type: string
+          description: 区块主标题
+        subtitle:
+          type: string
+          description: 区块副标题
+        description:
+          type: string
+          description: 区块简介
+        count:
+          type: integer
+          description: 展示数量上限，0 表示隐藏相册区
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/HomeAlbumCard"
     ArticleColumnPage:
       type: object
       required: [items, page, pageSize, total, totalPages]
@@ -2760,6 +2862,43 @@ components:
                 format: uuid
               title:
                 type: string
+    HomeAlbumItem:
+      type: object
+      required: [position, albumId, title, subtitle, description]
+      properties:
+        position:
+          type: integer
+        albumId:
+          type: string
+          format: uuid
+        title:
+          type: string
+          description: 卡片主标题覆盖，留空取相册标题
+        subtitle:
+          type: string
+          description: 卡片副标题覆盖，留空取拍摄地点
+        description:
+          type: string
+          description: 卡片简介覆盖，留空取相册描述
+    HomeAlbumSettings:
+      type: object
+      required: [title, subtitle, description, count, items]
+      properties:
+        title:
+          type: string
+        subtitle:
+          type: string
+        description:
+          type: string
+        count:
+          type: integer
+          minimum: 0
+          maximum: 12
+          description: 展示数量上限，0 表示隐藏相册区
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/HomeAlbumItem"
     CandidateList:
       type: object
       required: [items]

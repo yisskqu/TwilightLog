@@ -146,6 +146,22 @@ export type RecommendationSettings = {
   items: RecommendationItem[];
 };
 
+export type HomeAlbumItem = {
+  position: number;
+  albumId: string;
+  title: string;
+  subtitle: string;
+  description: string;
+};
+
+export type HomeAlbumSettings = {
+  title: string;
+  subtitle: string;
+  description: string;
+  count: number;
+  items: HomeAlbumItem[];
+};
+
 export type Candidate = {
   entityType: "article" | "album";
   entityId: string;

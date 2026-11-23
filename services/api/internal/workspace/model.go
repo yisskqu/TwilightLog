@@ -265,6 +265,25 @@ type RecommendationSettings struct {
 	Items    []RecommendationItem `json:"items"`
 }
 
+// HomeAlbumItem is one curated album slot. Empty copy fields fall back to the
+// album's own title, location and description on the public site.
+type HomeAlbumItem struct {
+	Position    int    `json:"position"`
+	AlbumID     string `json:"albumId"`
+	Title       string `json:"title"`
+	Subtitle    string `json:"subtitle"`
+	Description string `json:"description"`
+}
+
+// HomeAlbumSettings is the administrator-managed home page album section.
+type HomeAlbumSettings struct {
+	Title       string          `json:"title"`
+	Subtitle    string          `json:"subtitle"`
+	Description string          `json:"description"`
+	Count       int             `json:"count"`
+	Items       []HomeAlbumItem `json:"items"`
+}
+
 // Candidate is a public target that may be picked for the home page.
 type Candidate struct {
 	EntityType string    `json:"entityType"`

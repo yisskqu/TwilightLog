@@ -47,6 +47,10 @@ func registerAdminWorkspaceRoutes(r chi.Router, deps Deps) {
 	r.Put("/recommendations", saveRecommendationsHandler(deps.Workspace))
 	r.Get("/recommendations/candidates", recommendationCandidatesHandler(deps.Workspace))
 
+	r.Get("/home-albums", homeAlbumSettingsHandler(deps.Workspace))
+	r.Put("/home-albums", saveHomeAlbumSettingsHandler(deps.Workspace))
+	r.Get("/home-albums/candidates", homeAlbumCandidatesHandler(deps.Workspace))
+
 	r.Get("/tags", adminTagsHandler(deps.Workspace))
 	r.Patch("/tags/{id}", updateTagHandler(deps.Workspace))
 	r.Post("/tags/{id}/merge", mergeTagHandler(deps.Workspace))
@@ -363,6 +367,43 @@ func saveRecommendationsHandler(svc *workspace.Service) http.HandlerFunc {
 func recommendationCandidatesHandler(svc *workspace.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		items, err := svc.Candidates(r.Context(), r.URL.Query().Get("type"))
+		if err != nil {
+			writeWorkspaceError(w, r, err)
+			return
+		}
+		httpx.WriteJSON(w, http.StatusOK, map[string]any{"items": items})
+	}
+}
+
+func homeAlbumSettingsHandler(svc *workspace.Service) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		settings, err := svc.HomeAlbums(r.Context())
+		if err != nil {
+			writeWorkspaceError(w, r, err)
+			return
+		}
+		httpx.WriteJSON(w, http.StatusOK, settings)
+	}
+}
+
+func saveHomeAlbumSettingsHandler(svc *workspace.Service) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		var payload workspace.HomeAlbumSettings
+		if !decodeJSON(w, r, &payload) {
+			return
+		}
+		actor, _ := auth.UserFromContext(r.Context())
+		if err := svc.SaveHomeAlbums(r.Context(), actor, payload, clientIP(r), r.UserAgent()); err != nil {
+			writeWorkspaceError(w, r, err)
+			return
+		}
+		httpx.WriteJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+	}
+}
+
+func homeAlbumCandidatesHandler(svc *workspace.Service) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		items, err := svc.Candidates(r.Context(), workspace.TypeAlbum)
 		if err != nil {
 			writeWorkspaceError(w, r, err)
 			return

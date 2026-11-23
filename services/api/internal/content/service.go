@@ -118,6 +118,11 @@ func (s *Service) Recommendations(ctx context.Context, limit int) (Recommendatio
 	return s.repo.RecommendationConfig(ctx, limit)
 }
 
+// HomeAlbums returns the curated home page album section.
+func (s *Service) HomeAlbums(ctx context.Context) (HomeAlbumsConfig, error) {
+	return s.repo.HomeAlbumConfig(ctx)
+}
+
 var searchTypes = map[string]struct{}{
 	EntityArticleColumn: {},
 	EntityArticle:       {},

@@ -430,6 +430,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/home/albums": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 首页相册区配置 */
+        get: operations["getHomeAlbums"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/article-columns": {
         parameters: {
             query?: never;
@@ -909,6 +926,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/home-albums": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 读取首页相册区配置 */
+        get: operations["getHomeAlbumSettings"];
+        /** 保存首页相册区配置 */
+        put: operations["saveHomeAlbumSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/home-albums/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 可选首页相册 */
+        get: operations["listHomeAlbumCandidates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/tags": {
         parameters: {
             query?: never;
@@ -1340,6 +1392,26 @@ export interface components {
             /** @description 未手工配置时是否用最新公开内容补位 */
             autoFill: boolean;
         };
+        HomeAlbumCard: {
+            /** @description 卡片主标题，未覆盖时取相册标题 */
+            title: string;
+            /** @description 卡片副标题，未覆盖时取拍摄地点 */
+            subtitle: string;
+            /** @description 卡片简介，未覆盖时取相册描述 */
+            description: string;
+            album: components["schemas"]["Album"];
+        };
+        HomeAlbums: {
+            /** @description 区块主标题 */
+            title: string;
+            /** @description 区块副标题 */
+            subtitle: string;
+            /** @description 区块简介 */
+            description: string;
+            /** @description 展示数量上限，0 表示隐藏相册区 */
+            count: number;
+            items: components["schemas"]["HomeAlbumCard"][];
+        };
         ArticleColumnPage: {
             items: components["schemas"]["ArticleColumn"][];
             page: number;
@@ -1546,6 +1618,25 @@ export interface components {
                 entityId?: string;
                 title?: string;
             }[];
+        };
+        HomeAlbumItem: {
+            position: number;
+            /** Format: uuid */
+            albumId: string;
+            /** @description 卡片主标题覆盖，留空取相册标题 */
+            title: string;
+            /** @description 卡片副标题覆盖，留空取拍摄地点 */
+            subtitle: string;
+            /** @description 卡片简介覆盖，留空取相册描述 */
+            description: string;
+        };
+        HomeAlbumSettings: {
+            title: string;
+            subtitle: string;
+            description: string;
+            /** @description 展示数量上限，0 表示隐藏相册区 */
+            count: number;
+            items: components["schemas"]["HomeAlbumItem"][];
         };
         CandidateList: {
             items: {
@@ -2523,6 +2614,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HomeRecommendations"];
+                };
+            };
+            /** @description 内容未修改 */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getHomeAlbums: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 管理员配置的相册区文案与相册列表 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeAlbums"];
                 };
             };
             /** @description 内容未修改 */
@@ -3571,6 +3689,79 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description 公开可见的候选内容 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateList"];
+                };
+            };
+        };
+    };
+    getHomeAlbumSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 相册区文案、数量与已选相册 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeAlbumSettings"];
+                };
+            };
+        };
+    };
+    saveHomeAlbumSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HomeAlbumSettings"];
+            };
+        };
+        responses: {
+            /** @description 已保存 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OkResponse"];
+                };
+            };
+            /** @description 数量超限、选择重复或相册不可见 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listHomeAlbumCandidates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 公开可见的候选相册 */
             200: {
                 headers: {
                     [name: string]: unknown;

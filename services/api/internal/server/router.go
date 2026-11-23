@@ -40,6 +40,7 @@ func Register(deps Deps) func(chi.Router) {
 	return func(r chi.Router) {
 		r.Route("/home", func(r chi.Router) {
 			r.Get("/recommendations", recommendationsHandler(deps.Content, deps.Media))
+			r.Get("/albums", homeAlbumsHandler(deps.Content, deps.Media))
 		})
 		r.Get("/article-columns", listArticleColumnsHandler(deps.Content, deps.Media))
 		r.Get("/article-columns/{slug}/articles", listColumnArticlesHandler(deps.Content, deps.Media))

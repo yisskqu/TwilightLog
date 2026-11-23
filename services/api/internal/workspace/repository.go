@@ -1245,6 +1245,62 @@ func (r *Repository) SaveRecommendationSettings(ctx context.Context, settings Re
 	return tx.Commit(ctx)
 }
 
+// HomeAlbumSettings reads the section copy, display limit and curated slots.
+func (r *Repository) HomeAlbumSettings(ctx context.Context) (HomeAlbumSettings, error) {
+	var settings HomeAlbumSettings
+	if err := r.pool.QueryRow(ctx, `SELECT home_albums_title, home_albums_subtitle,
+		home_albums_description, home_albums_count FROM system_info WHERE id = 1`).
+		Scan(&settings.Title, &settings.Subtitle, &settings.Description, &settings.Count); err != nil {
+		return HomeAlbumSettings{}, fmt.Errorf("load home album settings: %w", err)
+	}
+	rows, err := r.pool.Query(ctx, `SELECT position, album_id::text, title, subtitle, description
+		FROM home_albums ORDER BY position ASC`)
+	if err != nil {
+		return HomeAlbumSettings{}, fmt.Errorf("list home albums: %w", err)
+	}
+	defer rows.Close()
+	settings.Items = make([]HomeAlbumItem, 0)
+	for rows.Next() {
+		var item HomeAlbumItem
+		if err := rows.Scan(&item.Position, &item.AlbumID, &item.Title, &item.Subtitle,
+			&item.Description); err != nil {
+			return HomeAlbumSettings{}, err
+		}
+		settings.Items = append(settings.Items, item)
+	}
+	if err := rows.Err(); err != nil {
+		return HomeAlbumSettings{}, fmt.Errorf("iterate home albums: %w", err)
+	}
+	return settings, nil
+}
+
+// SaveHomeAlbumSettings replaces the section copy and slots in one transaction.
+func (r *Repository) SaveHomeAlbumSettings(ctx context.Context, settings HomeAlbumSettings) error {
+	tx, err := r.pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+
+	if _, err := tx.Exec(ctx, `UPDATE system_info SET home_albums_title = $1,
+		home_albums_subtitle = $2, home_albums_description = $3, home_albums_count = $4,
+		updated_at = now() WHERE id = 1`,
+		settings.Title, settings.Subtitle, settings.Description, settings.Count); err != nil {
+		return fmt.Errorf("update home album settings: %w", err)
+	}
+	if _, err := tx.Exec(ctx, `DELETE FROM home_albums`); err != nil {
+		return fmt.Errorf("clear home albums: %w", err)
+	}
+	for index, item := range settings.Items {
+		if _, err := tx.Exec(ctx, `INSERT INTO home_albums
+			(album_id, position, title, subtitle, description) VALUES ($1, $2, $3, $4, $5)`,
+			item.AlbumID, index+1, item.Title, item.Subtitle, item.Description); err != nil {
+			return fmt.Errorf("insert home album: %w", err)
+		}
+	}
+	return tx.Commit(ctx)
+}
+
 // PublicTarget reports whether the target is currently visible to the public.
 func (r *Repository) PublicTarget(ctx context.Context, entityType, entityID string) (string, bool, error) {
 	switch entityType {

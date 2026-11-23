@@ -64,6 +64,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 {unread > 0 ? <span className="nav-badge">{unread}</span> : null}
               </NavLink>
               <NavLink to="/admin/recommendations">首页推荐</NavLink>
+              <NavLink to="/admin/home-albums">首页相册</NavLink>
               <NavLink to="/admin/recycle">回收站</NavLink>
               <NavLink to="/admin/users">账号管理</NavLink>
               <NavLink to="/admin/tags">标签词库</NavLink>

@@ -1151,6 +1151,34 @@ tbody tr:hover {
   margin-left: auto;
 }
 
+.reco-list li.home-album-item {
+  display: grid;
+  gap: 10px;
+  cursor: default;
+}
+
+.home-album-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.home-album-head .actions {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+}
+
+.home-album-copy {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+.home-album-copy .field span {
+  font-size: 12px;
+}
+
 /* notifications */
 
 .notification-list {

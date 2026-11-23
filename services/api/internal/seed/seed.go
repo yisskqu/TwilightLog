@@ -31,16 +31,23 @@ type Stats struct {
 	Photos         int
 }
 
+// Options controls optional bulk data generation on top of the base dataset.
+type Options struct {
+	// BulkAlbumsPerColumn adds repeatable test albums to every photo column.
+	BulkAlbumsPerColumn int
+}
+
 type seeder struct {
 	pool      *pgxpool.Pool
 	backend   storage.Backend
 	processor media.Processor
 	ownerID   string
+	opts      Options
 	stats     Stats
 }
 
 // Run upserts the demo dataset. It is safe to execute repeatedly.
-func Run(ctx context.Context, pool *pgxpool.Pool, backend storage.Backend, ownerID string, logger *slog.Logger) (Stats, error) {
+func Run(ctx context.Context, pool *pgxpool.Pool, backend storage.Backend, ownerID string, logger *slog.Logger, opts Options) (Stats, error) {
 	if logger == nil {
 		logger = slog.Default()
 	}
@@ -49,6 +56,7 @@ func Run(ctx context.Context, pool *pgxpool.Pool, backend storage.Backend, owner
 		backend:   backend,
 		processor: media.NewLocalProcessor(backend, logger),
 		ownerID:   ownerID,
+		opts:      opts,
 	}
 	if err := s.run(ctx); err != nil {
 		return Stats{}, err
@@ -116,7 +124,7 @@ func (s *seeder) run(ctx context.Context) error {
 		s.stats.PhotoColumns++
 	}
 
-	albums := albumSeedSpecs()
+	albums := append(albumSeedSpecs(), bulkAlbumSpecs(s.opts.BulkAlbumsPerColumn)...)
 	for i, album := range albums {
 		mediaID := ""
 		if album.hasPhotos {
@@ -138,8 +146,14 @@ func (s *seeder) run(ctx context.Context) error {
 		}
 		for j := 0; j < album.photoCount; j++ {
 			photoIndex++
-			photoID := seedUUID(5, photoIndex)
-			mediaID := seedUUID(8, photoIndex)
+			// Bulk rows use a high offset so they never collide with the draft
+			// photo (n=90) or the fixed demo dataset.
+			seq := photoIndex
+			if album.bulk {
+				seq += 10000
+			}
+			photoID := seedUUID(5, seq)
+			mediaID := seedUUID(8, seq)
 			width, height := 1200, 800
 			if photoIndex%3 == 0 {
 				width, height = 900, 1200
@@ -176,6 +190,12 @@ func (s *seeder) run(ctx context.Context) error {
 		content.EntityArticle + ":" + seedUUID(2, 3),
 		content.EntityAlbum + ":" + seedUUID(4, 2),
 		content.EntityArticle + ":" + seedUUID(2, 5),
+	}); err != nil {
+		return err
+	}
+
+	if err := s.upsertHomeAlbums(ctx, []string{
+		seedUUID(4, 1), seedUUID(4, 2), seedUUID(4, 3),
 	}); err != nil {
 		return err
 	}
@@ -287,6 +307,7 @@ type albumSpec struct {
 	tags                                                       []string
 	daysAgo                                                    int
 	hasPhotos                                                  bool
+	bulk                                                       bool
 	photoCount                                                 int
 	photoTitle, photoDescription, photoLocation                string
 	photoTags                                                  []string
@@ -343,6 +364,54 @@ func albumSeedSpecs() []albumSpec {
 			hasPhotos: false,
 		},
 	}
+}
+
+// bulkAlbumSpecs builds extra repeatable albums so long-list layouts and
+// pagination can be exercised with realistic volume.
+func bulkAlbumSpecs(perColumn int) []albumSpec {
+	if perColumn <= 0 {
+		return nil
+	}
+	columns := []struct {
+		slug, name string
+		tags       []string
+	}{
+		{"street", "街头", []string{"街拍", "人文"}},
+		{"landscape", "风景", []string{"自然风光"}},
+		{"cityscape", "城市风光", []string{"城市", "夜景"}},
+	}
+	locations := []string{
+		"上海 · 外滩", "杭州 · 北山街", "成都 · 玉林路",
+		"厦门 · 沙坡尾", "青岛 · 八大关", "重庆 · 山城巷",
+	}
+	specs := make([]albumSpec, 0, perColumn*len(columns))
+	for ci, column := range columns {
+		for k := 1; k <= perColumn; k++ {
+			seq := ci*100 + k
+			location := locations[(ci+k)%len(locations)]
+			shotAt := time.Date(2025, time.Month(1+(ci+k)%12), 1+((ci+k)*3)%27, 0, 0, 0, 0, time.UTC)
+			tags := append(append([]string{}, column.tags...), "测试")
+			specs = append(specs, albumSpec{
+				id:               seedUUID(4, 1000+seq),
+				slug:             fmt.Sprintf("%s-test-%02d", column.slug, k),
+				columnSlug:       column.slug,
+				title:            fmt.Sprintf("%s练习 %02d", column.name, k),
+				description:      fmt.Sprintf("用于列表与分页测试的%s相册。", column.name),
+				location:         location,
+				shotAt:           shotAt.Format("2006-01-02"),
+				tags:             tags,
+				daysAgo:          70 + seq,
+				hasPhotos:        true,
+				bulk:             true,
+				photoCount:       4,
+				photoTitle:       "测试照片",
+				photoDescription: "批量生成的测试照片",
+				photoLocation:    location,
+				photoTags:        column.tags,
+			})
+		}
+	}
+	return specs
 }
 
 func (s *seeder) upsertColumn(ctx context.Context, entityType, id, slug string, payload map[string]any, tags []string, offset int) error {
@@ -570,6 +639,21 @@ func (s *seeder) upsertRecommendations(ctx context.Context, items []string) erro
 			VALUES ($1, $2, $3, $4)
 		`, entityType, entityID, i+1, s.ownerID); err != nil {
 			return fmt.Errorf("insert recommendation: %w", err)
+		}
+	}
+	return nil
+}
+
+func (s *seeder) upsertHomeAlbums(ctx context.Context, albumIDs []string) error {
+	if _, err := s.pool.Exec(ctx, `DELETE FROM home_albums`); err != nil {
+		return fmt.Errorf("clear home albums: %w", err)
+	}
+	for i, albumID := range albumIDs {
+		if _, err := s.pool.Exec(ctx, `
+			INSERT INTO home_albums (album_id, position)
+			VALUES ($1, $2)
+		`, albumID, i+1); err != nil {
+			return fmt.Errorf("insert home album: %w", err)
 		}
 	}
 	return nil

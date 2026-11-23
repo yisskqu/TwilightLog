@@ -30,6 +30,11 @@ export function AdminHome() {
           <h2>首页推荐</h2>
           <p>配置 N₁/N₂ 数量、手工排序，或清空后恢复全自动补位。</p>
         </Link>
+        <Link className="card" to="/admin/home-albums">
+          <span className="eyebrow">CURATION</span>
+          <h2>首页相册</h2>
+          <p>设置相册区主标题、副标题、简介与显示数量，挑选入选相册并单独覆盖卡片文案。</p>
+        </Link>
         <Link className="card" to="/admin/tags">
           <span className="eyebrow">TAXONOMY</span>
           <h2>标签词库</h2>

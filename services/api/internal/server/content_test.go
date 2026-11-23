@@ -35,7 +35,7 @@ func TestArticleHandlerETagAndNotFound(t *testing.T) {
 	t.Cleanup(pool.Close)
 
 	mustExecServer(t, pool, `TRUNCATE TABLE users, tags, content_versions, article_columns, articles,
-		photo_columns, albums, photos, content_tags, recommendations, reviews, media_assets, notifications
+		photo_columns, albums, home_albums, photos, content_tags, recommendations, reviews, media_assets, notifications
 		RESTART IDENTITY CASCADE`)
 	owner := "aaaaaaaa-0000-4000-8000-000000000001"
 	mustExecServer(t, pool, `INSERT INTO users (id, username, email, password_hash, role_id)

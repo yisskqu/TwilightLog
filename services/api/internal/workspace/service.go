@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/yisskqu/TwilightLog/services/api/internal/audit"
 	"github.com/yisskqu/TwilightLog/services/api/internal/auth"
@@ -454,6 +455,73 @@ func (s *Service) SaveRecommendations(ctx context.Context, actor auth.User, sett
 	}
 	s.log(ctx, actor, "recommendation.save", "recommendation", "", ip, userAgent,
 		map[string]any{"n1": settings.N1, "n2": settings.N2, "autoFill": settings.AutoFill, "count": len(settings.Items)})
+	return nil
+}
+
+// HomeAlbums returns the configured home page album section.
+func (s *Service) HomeAlbums(ctx context.Context) (HomeAlbumSettings, error) {
+	return s.repo.HomeAlbumSettings(ctx)
+}
+
+// SaveHomeAlbums validates and replaces the home page album section.
+func (s *Service) SaveHomeAlbums(ctx context.Context, actor auth.User, settings HomeAlbumSettings, ip, userAgent string) error {
+	settings.Title = strings.TrimSpace(settings.Title)
+	settings.Subtitle = strings.TrimSpace(settings.Subtitle)
+	settings.Description = strings.TrimSpace(settings.Description)
+	if settings.Count < 0 || settings.Count > 12 {
+		return fmt.Errorf("%w: 显示数量必须在 0 到 12 之间", ErrInvalidInput)
+	}
+	if settings.Title == "" {
+		return fmt.Errorf("%w: 区块主标题不能为空", ErrInvalidInput)
+	}
+	if utf8.RuneCountInString(settings.Title) > 40 {
+		return fmt.Errorf("%w: 区块主标题不能超过 40 个字", ErrInvalidInput)
+	}
+	if utf8.RuneCountInString(settings.Subtitle) > 60 {
+		return fmt.Errorf("%w: 区块副标题不能超过 60 个字", ErrInvalidInput)
+	}
+	if utf8.RuneCountInString(settings.Description) > 200 {
+		return fmt.Errorf("%w: 区块简介不能超过 200 个字", ErrInvalidInput)
+	}
+	if len(settings.Items) > 12 {
+		return fmt.Errorf("%w: 最多只能选择 12 个相册", ErrInvalidInput)
+	}
+	if len(settings.Items) > settings.Count {
+		return fmt.Errorf("%w: 已选相册超过显示数量，请减少选择或调大数量", ErrInvalidInput)
+	}
+
+	seen := make(map[string]struct{}, len(settings.Items))
+	for index := range settings.Items {
+		item := &settings.Items[index]
+		item.Title = strings.TrimSpace(item.Title)
+		item.Subtitle = strings.TrimSpace(item.Subtitle)
+		item.Description = strings.TrimSpace(item.Description)
+		if utf8.RuneCountInString(item.Title) > 40 {
+			return fmt.Errorf("%w: 卡片主标题不能超过 40 个字", ErrInvalidInput)
+		}
+		if utf8.RuneCountInString(item.Subtitle) > 60 {
+			return fmt.Errorf("%w: 卡片副标题不能超过 60 个字", ErrInvalidInput)
+		}
+		if utf8.RuneCountInString(item.Description) > 120 {
+			return fmt.Errorf("%w: 卡片简介不能超过 120 个字", ErrInvalidInput)
+		}
+		if _, ok := seen[item.AlbumID]; ok {
+			return fmt.Errorf("%w: 同一个相册不能重复添加", ErrInvalidInput)
+		}
+		seen[item.AlbumID] = struct{}{}
+		title, visible, err := s.repo.PublicTarget(ctx, TypeAlbum, item.AlbumID)
+		if err != nil {
+			return err
+		}
+		if !visible {
+			return fmt.Errorf("%w: 只能选择当前公开可见的相册（%s）", ErrInvalidInput, title)
+		}
+	}
+	if err := s.repo.SaveHomeAlbumSettings(ctx, settings); err != nil {
+		return err
+	}
+	s.log(ctx, actor, "home_albums.save", "home_album", "", ip, userAgent,
+		map[string]any{"count": settings.Count, "items": len(settings.Items)})
 	return nil
 }
 

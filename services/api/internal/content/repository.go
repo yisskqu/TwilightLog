@@ -814,6 +814,74 @@ func (r *Repository) RecommendationConfig(ctx context.Context, limit int) (Recom
 	return cfg, nil
 }
 
+// HomeAlbumConfig returns the curated album section. Invisible albums are
+// skipped so unpublished content never leaks, and empty copy fields fall back
+// to the album's own metadata.
+func (r *Repository) HomeAlbumConfig(ctx context.Context) (HomeAlbumsConfig, error) {
+	var cfg HomeAlbumsConfig
+	if err := r.pool.QueryRow(ctx, `SELECT home_albums_title, home_albums_subtitle,
+		home_albums_description, home_albums_count FROM system_info WHERE id = 1`).
+		Scan(&cfg.Title, &cfg.Subtitle, &cfg.Description, &cfg.Count); err != nil {
+		return HomeAlbumsConfig{}, fmt.Errorf("load home album settings: %w", err)
+	}
+	cfg.Items = make([]HomeAlbumCard, 0)
+	if cfg.Count == 0 {
+		return cfg, nil
+	}
+
+	rows, err := r.pool.Query(ctx, `SELECT album_id::text, title, subtitle, description
+		FROM home_albums ORDER BY position ASC LIMIT $1`, cfg.Count)
+	if err != nil {
+		return HomeAlbumsConfig{}, fmt.Errorf("list home albums: %w", err)
+	}
+	defer rows.Close()
+
+	type slot struct {
+		albumID     string
+		title       string
+		subtitle    string
+		description string
+	}
+	var slots []slot
+	for rows.Next() {
+		var item slot
+		if err := rows.Scan(&item.albumID, &item.title, &item.subtitle, &item.description); err != nil {
+			return HomeAlbumsConfig{}, fmt.Errorf("scan home album: %w", err)
+		}
+		slots = append(slots, item)
+	}
+	if err := rows.Err(); err != nil {
+		return HomeAlbumsConfig{}, fmt.Errorf("iterate home albums: %w", err)
+	}
+
+	for _, item := range slots {
+		album, err := r.getAlbumByID(ctx, item.albumID)
+		if errors.Is(err, ErrNotFound) {
+			continue
+		}
+		if err != nil {
+			return HomeAlbumsConfig{}, err
+		}
+		card := HomeAlbumCard{
+			Title:       item.title,
+			Subtitle:    item.subtitle,
+			Description: item.description,
+			Album:       album,
+		}
+		if card.Title == "" {
+			card.Title = album.Title
+		}
+		if card.Subtitle == "" {
+			card.Subtitle = album.Location
+		}
+		if card.Description == "" {
+			card.Description = album.Description
+		}
+		cfg.Items = append(cfg.Items, card)
+	}
+	return cfg, nil
+}
+
 func (r *Repository) getAlbumByID(ctx context.Context, id string) (Album, error) {
 	album, _, err := scanAlbum(r.pool.QueryRow(ctx, albumSelect+" AND al.id::text = $1", id))
 	if errors.Is(err, pgx.ErrNoRows) {

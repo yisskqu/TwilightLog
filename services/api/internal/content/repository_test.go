@@ -35,7 +35,7 @@ func setupContentDB(t *testing.T) *pgxpool.Pool {
 	t.Cleanup(pool.Close)
 
 	mustExec(t, pool, `TRUNCATE TABLE users, tags, content_versions, article_columns, articles,
-		photo_columns, albums, photos, content_tags, recommendations, reviews, media_assets, notifications
+		photo_columns, albums, home_albums, photos, content_tags, recommendations, reviews, media_assets, notifications
 		RESTART IDENTITY CASCADE`)
 	loadFixtures(t, pool)
 	return pool
