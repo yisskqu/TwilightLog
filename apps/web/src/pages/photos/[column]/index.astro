@@ -7,7 +7,7 @@ import {
   listTags,
   type PhotoColumn,
 } from "../../../lib/api";
-import { imageSource } from "../../../lib/format";
+import { formatDate, imageSource } from "../../../lib/format";
 
 export async function getStaticPaths() {
   const columns = await listPhotoColumns();
@@ -39,6 +39,7 @@ const jsonLd = {
 ---
 
 <BaseLayout
+  home
   title={column.name}
   description={column.description || `${column.name} 摄影专栏下的公开相册。`}
   canonical={`/photos/${column.slug}`}
@@ -47,34 +48,29 @@ const jsonLd = {
 >
   <div class="wrap">
     <nav class="breadcrumb" aria-label="面包屑">
-      <a href="/">首页</a>
-      <span aria-hidden="true">/</span>
       <a href="/photos">摄影</a>
       <span aria-hidden="true">/</span>
       <span>{column.name}</span>
     </nav>
 
     <header class="page-head">
-      <p class="eyebrow">Photo column · {column.albumCount} 本相册</p>
-      <h1 class="display">{column.name}</h1>
-      <p class="lede">{column.description || "这个摄影专栏还没有填写简介。"}</p>
-      {
-        column.tags.length ? (
-          <div class="tag-row" style="margin-top:16px">
-            {column.tags.map((tag: string) => (
-              <span class="tag">{tag}</span>
-            ))}
-          </div>
-        ) : null
-      }
+      <div class="quiet-meta reveal">
+        <span>{column.name}</span>
+        <span>{column.albumCount} 本相册 · 更新于 {formatDate(column.updatedAt)}</span>
+      </div>
+      <h1 class="display reveal" style="--reveal-delay: 60ms">{column.name}</h1>
+      {column.description ? (
+        <p class="lede reveal" style="--reveal-delay: 120ms">{column.description}</p>
+      ) : null}
     </header>
 
+    <h2 class="sr-only">相册列表</h2>
     <Explorer
       client:load
       kind="album"
+      compact
       endpoint={`/api/v1/photo-columns/${column.slug}/albums`}
       initialItems={albumPage.items}
-      initialTotal={albumPage.total}
       initialTotalPages={albumPage.totalPages}
       tagGroups={[{ key: "photo", label: "摄影标签", tags }]}
       emptyTitle="这个专栏还没有匹配的相册"

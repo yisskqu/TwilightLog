@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preflight</title>
+    <style id="theme-vars">
+:root {
+  /* 底色与墨色：暖纸白 + 近黑墨，保持单一色相 */
+  --twilight-background: #f4efe4;
+  --twilight-foreground: #191713;
+  --twilight-card: #fbf7ef;
+  --twilight-card-foreground: #191713;
+  --twilight-popover: #fbf7ef;
+  --twilight-popover-foreground: #191713;
+
+  /* 单一主色：墨色本身即主色，不引入第二种饱和色相 */
+  --twilight-primary: #191713;
+  --twilight-primary-foreground: #f4efe4;
+
+  /* 次级表面与辅助文字 */
+  --twilight-muted: #ece4d5;
+  --twilight-muted-foreground: #6f6558;
+
+  /* 发丝线与输入描边 */
+  --twilight-border: #d8cebc;
+  --twilight-input: #d8cebc;
+  --twilight-ring: #191713;
+
+  /* 圆角：克制，仅 2 / 4 / 8 */
+  --twilight-radius-sm: 2px;
+  --twilight-radius-md: 4px;
+  --twilight-radius-lg: 8px;
+
+  /* 字体：拉丁用几何无衬线，中文回落到系统黑体 */
+  --twilight-font-sans: "Inter", "Helvetica Neue", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --twilight-font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+
+  /* 排版节奏 */
+  --twilight-label-size: 14px;
+  --twilight-body-size: 17px;
+  --twilight-title-size: 21px;
+  --twilight-hairline: rgba(25, 23, 19, 0.09);
+}
+
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-background: var(--twilight-background);
+    --color-foreground: var(--twilight-foreground);
+    --color-card: var(--twilight-card);
+    --color-card-foreground: var(--twilight-card-foreground);
+    --color-popover: var(--twilight-popover);
+    --color-popover-foreground: var(--twilight-popover-foreground);
+    --color-primary: var(--twilight-primary);
+    --color-primary-foreground: var(--twilight-primary-foreground);
+    --color-muted: var(--twilight-muted);
+    --color-muted-foreground: var(--twilight-muted-foreground);
+    --color-border: var(--twilight-border);
+    --color-input: var(--twilight-input);
+    --color-ring: var(--twilight-ring);
+    --radius-sm: var(--twilight-radius-sm);
+    --radius-md: var(--twilight-radius-md);
+    --radius-lg: var(--twilight-radius-lg);
+  }
+  @layer base {
+    body { background: var(--twilight-background); color: var(--twilight-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <style id="semantic-token-fallback">
+      .bg-background { background-color: var(--twilight-background); }
+      .text-background { color: var(--twilight-background); }
+      .border-background { border-color: var(--twilight-background); }
+      .ring-background { --tw-ring-color: var(--twilight-background); }
+      .bg-foreground { background-color: var(--twilight-foreground); }
+      .text-foreground { color: var(--twilight-foreground); }
+      .border-foreground { border-color: var(--twilight-foreground); }
+      .ring-foreground { --tw-ring-color: var(--twilight-foreground); }
+      .bg-card { background-color: var(--twilight-card); }
+      .text-card { color: var(--twilight-card); }
+      .border-card { border-color: var(--twilight-card); }
+      .ring-card { --tw-ring-color: var(--twilight-card); }
+      .bg-card-foreground { background-color: var(--twilight-card-foreground); }
+      .text-card-foreground { color: var(--twilight-card-foreground); }
+      .border-card-foreground { border-color: var(--twilight-card-foreground); }
+      .ring-card-foreground { --tw-ring-color: var(--twilight-card-foreground); }
+      .bg-popover { background-color: var(--twilight-popover); }
+      .text-popover { color: var(--twilight-popover); }
+      .border-popover { border-color: var(--twilight-popover); }
+      .ring-popover { --tw-ring-color: var(--twilight-popover); }
+      .bg-popover-foreground { background-color: var(--twilight-popover-foreground); }
+      .text-popover-foreground { color: var(--twilight-popover-foreground); }
+      .border-popover-foreground { border-color: var(--twilight-popover-foreground); }
+      .ring-popover-foreground { --tw-ring-color: var(--twilight-popover-foreground); }
+      .bg-primary { background-color: var(--twilight-primary); }
+      .text-primary { color: var(--twilight-primary); }
+      .border-primary { border-color: var(--twilight-primary); }
+      .ring-primary { --tw-ring-color: var(--twilight-primary); }
+      .bg-primary-foreground { background-color: var(--twilight-primary-foreground); }
+      .text-primary-foreground { color: var(--twilight-primary-foreground); }
+      .border-primary-foreground { border-color: var(--twilight-primary-foreground); }
+      .ring-primary-foreground { --tw-ring-color: var(--twilight-primary-foreground); }
+      .bg-muted { background-color: var(--twilight-muted); }
+      .text-muted { color: var(--twilight-muted); }
+      .border-muted { border-color: var(--twilight-muted); }
+      .ring-muted { --tw-ring-color: var(--twilight-muted); }
+      .bg-muted-foreground { background-color: var(--twilight-muted-foreground); }
+      .text-muted-foreground { color: var(--twilight-muted-foreground); }
+      .border-muted-foreground { border-color: var(--twilight-muted-foreground); }
+      .ring-muted-foreground { --tw-ring-color: var(--twilight-muted-foreground); }
+      .bg-border { background-color: var(--twilight-border); }
+      .text-border { color: var(--twilight-border); }
+      .border-border { border-color: var(--twilight-border); }
+      .ring-border { --tw-ring-color: var(--twilight-border); }
+      .bg-input { background-color: var(--twilight-input); }
+      .text-input { color: var(--twilight-input); }
+      .border-input { border-color: var(--twilight-input); }
+      .ring-input { --tw-ring-color: var(--twilight-input); }
+      .bg-ring { background-color: var(--twilight-ring); }
+      .text-ring { color: var(--twilight-ring); }
+      .border-ring { border-color: var(--twilight-ring); }
+      .ring-ring { --tw-ring-color: var(--twilight-ring); }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+    </style>
+</head>
+<body class="min-h-screen font-sans antialiased">
+    <main>
+    </main>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

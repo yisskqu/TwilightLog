@@ -21,10 +21,11 @@ interface ExplorerProps {
   kind: "article" | "album" | "photo" | "search";
   endpoint: string;
   initialItems: ExplorerItem[];
-  initialTotal: number;
   initialTotalPages: number;
   tagGroups?: TagGroup[];
   typeFilter?: boolean;
+  /** 紧凑检索栏：仅保留搜索、重置与排序，用于相册专栏页。 */
+  compact?: boolean;
   perPage?: number;
   emptyTitle?: string;
   emptyText?: string;
@@ -151,16 +152,15 @@ export default function Explorer({
   kind,
   endpoint,
   initialItems,
-  initialTotal,
   initialTotalPages,
   tagGroups = [],
   typeFilter = false,
+  compact = false,
   perPage = 12,
   emptyTitle = "没有找到内容",
   emptyText = "换个关键词或清除筛选条件再试一次。",
 }: ExplorerProps) {
   const [items, setItems] = useState<ExplorerItem[]>(initialItems);
-  const [total, setTotal] = useState(initialTotal);
   const [totalPages, setTotalPages] = useState(initialTotalPages);
   const [page, setPage] = useState(1);
   const [config, setConfig] = useState<Config>(EMPTY_CONFIG);
@@ -182,7 +182,6 @@ export default function Explorer({
       if (kind === "search" && !nextConfig.q.trim()) {
         requestId.current += 1;
         setItems([]);
-        setTotal(0);
         setTotalPages(0);
         setPage(1);
         setLoading(false);
@@ -212,7 +211,6 @@ export default function Explorer({
         const data = await response.json();
         if (id !== requestId.current) return;
         setItems(Array.isArray(data.items) ? data.items : []);
-        setTotal(typeof data.total === "number" ? data.total : 0);
         setTotalPages(typeof data.totalPages === "number" ? data.totalPages : 0);
         setPage(typeof data.page === "number" ? data.page : targetPage);
         writeUrlConfig(nextConfig, typeof data.page === "number" ? data.page : targetPage);
@@ -275,7 +273,6 @@ export default function Explorer({
   const reset = () => {
     setConfig(EMPTY_CONFIG);
     setItems(initialItems);
-    setTotal(initialTotal);
     setTotalPages(initialTotalPages);
     setPage(1);
     setError("");
@@ -300,9 +297,9 @@ export default function Explorer({
   return (
     <div className={`explorer${loading ? " loading" : ""}`}>
       <div className="filter-bar" role="search">
-        <div className="filter-row">
-          <div className="field grow">
-            <label htmlFor="explorer-q">关键词</label>
+        <div className={`filter-row${compact ? " filter-row-search" : ""}`}>
+          <div className={`field grow${compact ? " search-field" : ""}`}>
+            <label htmlFor="explorer-q">{compact ? "搜索" : "关键词"}</label>
             <input
               id="explorer-q"
               type="search"
@@ -311,7 +308,7 @@ export default function Explorer({
               onChange={(event) => setConfig({ ...config, q: event.target.value })}
             />
           </div>
-          {typeFilter ? (
+          {!compact && typeFilter ? (
             <div className="field">
               <label htmlFor="explorer-type">类型</label>
               <select
@@ -327,36 +324,42 @@ export default function Explorer({
               </select>
             </div>
           ) : null}
-          <div className="field">
-            <label htmlFor="explorer-from">起始日期</label>
-            <input
-              id="explorer-from"
-              type="date"
-              value={config.dateFrom}
-              onChange={(event) => apply({ dateFrom: event.target.value })}
-            />
-          </div>
-          <div className="field">
-            <label htmlFor="explorer-to">结束日期</label>
-            <input
-              id="explorer-to"
-              type="date"
-              value={config.dateTo}
-              onChange={(event) => apply({ dateTo: event.target.value })}
-            />
-          </div>
-          <div className="field">
+          {!compact ? (
+            <>
+              <div className="field">
+                <label htmlFor="explorer-from">起始日期</label>
+                <input
+                  id="explorer-from"
+                  type="date"
+                  value={config.dateFrom}
+                  onChange={(event) => apply({ dateFrom: event.target.value })}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="explorer-to">结束日期</label>
+                <input
+                  id="explorer-to"
+                  type="date"
+                  value={config.dateTo}
+                  onChange={(event) => apply({ dateTo: event.target.value })}
+                />
+              </div>
+            </>
+          ) : null}
+          <div className={`field${compact ? " filter-sort explorer-sort" : ""}`}>
             <label htmlFor="explorer-sort">排序</label>
-            <select
-              id="explorer-sort"
-              value={config.sort}
-              onChange={(event) => apply({ sort: event.target.value })}
-            >
-              <option value="latest">最新优先</option>
-              <option value="oldest">最早优先</option>
-            </select>
+            <span className="select-wrap">
+              <select
+                id="explorer-sort"
+                value={config.sort}
+                onChange={(event) => apply({ sort: event.target.value })}
+              >
+                <option value="latest">{compact ? "更新时间 · 最新" : "最新优先"}</option>
+                <option value="oldest">{compact ? "更新时间 · 最早" : "最早优先"}</option>
+              </select>
+            </span>
           </div>
-          <div className="filter-actions">
+          <div className={`filter-actions${compact ? " explorer-actions" : ""}`}>
             <button type="button" className="btn ghost" onClick={reset} disabled={!activeFilters}>
               重置
             </button>
@@ -385,8 +388,8 @@ export default function Explorer({
               </div>
             ) : null}
             <div className="field grow">
-              <label>标签（同时包含，多选）</label>
-              <div className="tag-picker">
+              <label id="explorer-tags-label">标签</label>
+              <div className="tag-picker" role="group" aria-labelledby="explorer-tags-label">
                 {activeTags.map((tag) => (
                   <button
                     key={tag}
@@ -404,15 +407,15 @@ export default function Explorer({
         ) : null}
       </div>
 
-      <div className="result-meta" aria-live="polite">
-        <span>
-          {loading ? "正在检索…" : `共 ${total} 项`}
-          {activeFilters ? " · 已应用筛选" : ""}
-        </span>
-        {error ? (
-          <span style={{ color: "var(--danger)" }}>加载失败：{error}</span>
-        ) : null}
-      </div>
+      <p className="sr-only" aria-live="polite">
+        {loading ? "正在检索" : `当前显示 ${items.length} 项结果`}
+      </p>
+
+      {error ? (
+        <p style={{ margin: "22px 0 0", fontSize: "0.84rem", color: "var(--danger)" }}>
+          加载失败：{error}
+        </p>
+      ) : null}
 
       {items.length === 0 && !loading ? (
         <div className="empty-state">
@@ -437,7 +440,6 @@ export default function Explorer({
                 sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 33vw"
               />
               <div className="card-body">
-                <p className="eyebrow">{article.column.name}</p>
                 <h3>{article.title}</h3>
                 <p>{article.summary}</p>
                 <p className="meta">

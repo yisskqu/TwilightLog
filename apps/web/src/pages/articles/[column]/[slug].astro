@@ -73,6 +73,7 @@ const jsonLd = {
 ---
 
 <BaseLayout
+  home
   title={detail.title}
   description={detail.summary}
   canonical={canonical}
@@ -82,8 +83,6 @@ const jsonLd = {
 >
   <div class="wrap">
     <nav class="breadcrumb" aria-label="面包屑">
-      <a href="/">首页</a>
-      <span aria-hidden="true">/</span>
       <a href="/articles">文章</a>
       <span aria-hidden="true">/</span>
       <a href={`/articles/${detail.column.slug}`}>{detail.column.name}</a>
@@ -92,10 +91,10 @@ const jsonLd = {
     </nav>
 
     <header class="article-hero">
-      <p class="eyebrow">{detail.column.name}</p>
-      <h1 class="display">{detail.title}</h1>
-      <p class="lede">{detail.summary}</p>
-      <div class="article-meta">
+      <p class="eyebrow reveal">{detail.column.name}</p>
+      <h1 class="display reveal" style="--reveal-delay: 60ms">{detail.title}</h1>
+      <p class="lede reveal" style="--reveal-delay: 120ms">{detail.summary}</p>
+      <div class="article-meta reveal" style="--reveal-delay: 180ms">
         <time datetime={detail.publishedAt}>{formatDate(detail.publishedAt)}</time>
         <span aria-hidden="true">·</span>
         <span>{minutes}</span>
@@ -116,7 +115,7 @@ const jsonLd = {
 
     {
       cover ? (
-        <figure class="article-cover">
+        <figure class="article-cover reveal">
           <img
             src={cover.src}
             srcset={cover.srcset}
@@ -135,7 +134,7 @@ const jsonLd = {
 
       {
         headings.length > 1 ? (
-          <aside class="toc" aria-label="文章目录">
+          <aside class="toc reveal" aria-label="文章目录">
             <h2>目录</h2>
             <ol>
               {headings.map((heading) => (
@@ -149,14 +148,14 @@ const jsonLd = {
       }
     </div>
 
-    <div class="article-footer">
+    <div class="article-footer reveal">
       <a class="btn ghost" href={`/articles/${detail.column.slug}`}>
         ← 返回 {detail.column.name}
       </a>
       <span class="meta">最后更新于 {formatDate(detail.publishedAt)}</span>
     </div>
 
-    <nav class="article-nav" aria-label="上下篇">
+    <nav class="article-nav reveal" aria-label="上下篇" style="--reveal-delay: 80ms">
       {
         newer ? (
           <a href={`/articles/${newer.column.slug}/${newer.slug}`}>

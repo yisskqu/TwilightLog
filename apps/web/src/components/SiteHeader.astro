@@ -1,26 +1,58 @@
 ---
-const path = Astro.url.pathname;
+const path = Astro.url.pathname.replace(/\/+$/, "") || "/";
 const links = [
-  { href: "/", label: "首页" },
-  { href: "/articles", label: "文章" },
-  { href: "/photos", label: "摄影" },
-  { href: "/search", label: "搜索" },
+  { href: "/articles", label: "Articles", title: "文章" },
+  { href: "/photos", label: "Photography", title: "摄影" },
+  { href: "/search", label: "Search", title: "搜索" },
+  { href: "/about", label: "About", title: "关于" },
 ];
 
-const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
 ---
 
 <header class="site-header">
-  <div class="wrap header-inner">
-    <a class="brand" href="/">
-      TwilightLog
-      <small>暮光日志</small>
+  <div class="header-inner">
+    <a class="header-logo" href="/" aria-label="TwilightLog 首页">
+      <img
+        src="/logo-TwilightLog.svg"
+        alt="TwilightLog"
+        width="640"
+        height="171"
+        loading="eager"
+        decoding="async"
+      />
     </a>
-    <nav class="site-nav" aria-label="主导航">
+    <nav class="header-nav" aria-label="主导航">
       {
         links.map((link) => (
-          <a href={link.href} aria-current={isActive(link.href) ? "page" : undefined}>
-            {link.label}
+          <a
+            class="header-nav-item"
+            href={link.href}
+            aria-current={isActive(link.href) ? "page" : undefined}
+          >
+            <span class="header-nav-label">{link.label}</span>
+            <span class="header-nav-bottom">
+              <span class="header-nav-title">
+                <span>{link.title}</span>
+                <span aria-hidden="true">{link.title}</span>
+              </span>
+              <span class="header-nav-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 13 13">
+                  <path
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    d="m5.677 1 5.657 5.657m0 0-5.657 5.657m5.657-5.657H.02"
+                  />
+                </svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 13 13">
+                  <path
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    d="m5.677 1 5.657 5.657m0 0-5.657 5.657m5.657-5.657H.02"
+                  />
+                </svg>
+              </span>
+            </span>
           </a>
         ))
       }

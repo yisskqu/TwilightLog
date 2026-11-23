@@ -3,6 +3,7 @@ import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 
 const site = process.env.SITE_URL ?? "https://www.twilightlog.com";
+const apiOrigin = process.env.API_ORIGIN ?? "http://localhost:8080";
 
 export default defineConfig({
   site,
@@ -10,6 +11,8 @@ export default defineConfig({
   // elements together. Keep HTML-aware compression so Chinese copy spacing is
   // unchanged from v5.
   compressHTML: true,
+  // 视觉评审时隐藏开发工具栏，避免底部浮动按钮遮挡页面。
+  devToolbar: { enabled: false },
   // Search is deliberately noindex, so it must not be advertised in the sitemap.
   integrations: [react(), sitemap({ filter: (page) => !page.includes("/search") })],
   server: {
@@ -19,10 +22,10 @@ export default defineConfig({
   vite: {
     server: {
       proxy: {
-        "/api": "http://localhost:8080",
-        "/assets": "http://localhost:8080",
-        "/healthz": "http://localhost:8080",
-        "/readyz": "http://localhost:8080",
+        "/api": apiOrigin,
+        "/assets": apiOrigin,
+        "/healthz": apiOrigin,
+        "/readyz": apiOrigin,
       },
     },
   },

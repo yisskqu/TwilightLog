@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>相册</title>
+    <style id="theme-vars">
+:root {
+  /* 冷白底色与冷墨色：中性偏蓝的低饱和，保持单一色相 */
+  --twilight-background: #f5f7fa;
+  --twilight-foreground: #14161a;
+  --twilight-card: #fbfcfe;
+  --twilight-card-foreground: #14161a;
+  --twilight-popover: #fbfcfe;
+  --twilight-popover-foreground: #14161a;
+
+  /* 主色：低饱和雾蓝。墨色只负责文字，颜色集中在按钮、当前页与焦点 */
+  --twilight-primary: #3c5a6d;
+  --twilight-primary-foreground: #f5f7fa;
+  --twilight-primary-soft: #e2e9ee;
+
+  /* 彩色影像统一轻微降饱和，保留色相，避免与冷白底冲突 */
+  --twilight-photo-saturation: 0.92;
+
+  /* 次级表面与辅助文字 */
+  --twilight-muted: #e9edf2;
+  --twilight-muted-foreground: #626a75;
+
+  /* 发丝线与输入描边 */
+  --twilight-border: #d6dbe2;
+  --twilight-input: #d6dbe2;
+  --twilight-ring: #14161a;
+
+  /* 圆角：克制，仅 2 / 4 / 8 */
+  --twilight-radius-sm: 2px;
+  --twilight-radius-md: 4px;
+  --twilight-radius-lg: 8px;
+
+  /* 字体：拉丁用几何无衬线，中文回落到系统黑体 */
+  --twilight-font-sans: "Inter", "Helvetica Neue", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --twilight-font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+
+  /* 排版节奏 */
+  --twilight-label-size: 14px;
+  --twilight-body-size: 17px;
+  --twilight-title-size: 21px;
+  --twilight-hairline: rgba(20, 22, 26, 0.1);
+}
+
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-background: var(--twilight-background);
+    --color-foreground: var(--twilight-foreground);
+    --color-card: var(--twilight-card);
+    --color-card-foreground: var(--twilight-card-foreground);
+    --color-popover: var(--twilight-popover);
+    --color-popover-foreground: var(--twilight-popover-foreground);
+    --color-primary: var(--twilight-primary);
+    --color-primary-foreground: var(--twilight-primary-foreground);
+    --color-muted: var(--twilight-muted);
+    --color-muted-foreground: var(--twilight-muted-foreground);
+    --color-border: var(--twilight-border);
+    --color-input: var(--twilight-input);
+    --color-ring: var(--twilight-ring);
+    --radius-sm: var(--twilight-radius-sm);
+    --radius-md: var(--twilight-radius-md);
+    --radius-lg: var(--twilight-radius-lg);
+  }
+  @layer base {
+    body { background: var(--twilight-background); color: var(--twilight-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <style id="semantic-token-fallback">
+      .bg-background { background-color: var(--twilight-background); }
+      .text-background { color: var(--twilight-background); }
+      .border-background { border-color: var(--twilight-background); }
+      .ring-background { --tw-ring-color: var(--twilight-background); }
+      .bg-foreground { background-color: var(--twilight-foreground); }
+      .text-foreground { color: var(--twilight-foreground); }
+      .border-foreground { border-color: var(--twilight-foreground); }
+      .ring-foreground { --tw-ring-color: var(--twilight-foreground); }
+      .bg-card { background-color: var(--twilight-card); }
+      .text-card { color: var(--twilight-card); }
+      .border-card { border-color: var(--twilight-card); }
+      .ring-card { --tw-ring-color: var(--twilight-card); }
+      .bg-card-foreground { background-color: var(--twilight-card-foreground); }
+      .text-card-foreground { color: var(--twilight-card-foreground); }
+      .border-card-foreground { border-color: var(--twilight-card-foreground); }
+      .ring-card-foreground { --tw-ring-color: var(--twilight-card-foreground); }
+      .bg-popover { background-color: var(--twilight-popover); }
+      .text-popover { color: var(--twilight-popover); }
+      .border-popover { border-color: var(--twilight-popover); }
+      .ring-popover { --tw-ring-color: var(--twilight-popover); }
+      .bg-popover-foreground { background-color: var(--twilight-popover-foreground); }
+      .text-popover-foreground { color: var(--twilight-popover-foreground); }
+      .border-popover-foreground { border-color: var(--twilight-popover-foreground); }
+      .ring-popover-foreground { --tw-ring-color: var(--twilight-popover-foreground); }
+      .bg-primary { background-color: var(--twilight-primary); }
+      .text-primary { color: var(--twilight-primary); }
+      .border-primary { border-color: var(--twilight-primary); }
+      .ring-primary { --tw-ring-color: var(--twilight-primary); }
+      .bg-primary-foreground { background-color: var(--twilight-primary-foreground); }
+      .text-primary-foreground { color: var(--twilight-primary-foreground); }
+      .border-primary-foreground { border-color: var(--twilight-primary-foreground); }
+      .ring-primary-foreground { --tw-ring-color: var(--twilight-primary-foreground); }
+      .bg-muted { background-color: var(--twilight-muted); }
+      .text-muted { color: var(--twilight-muted); }
+      .border-muted { border-color: var(--twilight-muted); }
+      .ring-muted { --tw-ring-color: var(--twilight-muted); }
+      .bg-muted-foreground { background-color: var(--twilight-muted-foreground); }
+      .text-muted-foreground { color: var(--twilight-muted-foreground); }
+      .border-muted-foreground { border-color: var(--twilight-muted-foreground); }
+      .ring-muted-foreground { --tw-ring-color: var(--twilight-muted-foreground); }
+      .bg-border { background-color: var(--twilight-border); }
+      .text-border { color: var(--twilight-border); }
+      .border-border { border-color: var(--twilight-border); }
+      .ring-border { --tw-ring-color: var(--twilight-border); }
+      .bg-input { background-color: var(--twilight-input); }
+      .text-input { color: var(--twilight-input); }
+      .border-input { border-color: var(--twilight-input); }
+      .ring-input { --tw-ring-color: var(--twilight-input); }
+      .bg-ring { background-color: var(--twilight-ring); }
+      .text-ring { color: var(--twilight-ring); }
+      .border-ring { border-color: var(--twilight-ring); }
+      .ring-ring { --tw-ring-color: var(--twilight-ring); }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+    </style>
+</head>
+<body>
+    <main>
+      <div class="lh-annotation">
+        <span>TwilightLog · 相册</span>
+        <span>桌面 1440</span>
+      </div>
+
+      <header class="site-nav">
+        <div class="site-nav-left">
+          <a class="site-nav-logo" href="/" aria-label="TwilightLog 首页">
+            <img src="../assets/logo-hikkitai.svg" alt="TwilightLog">
+          </a>
+        </div>
+        <nav class="site-nav-nav" aria-label="主导航">
+          <a class="site-nav-item" href="/articles">
+            <span class="site-nav-label">Articles</span>
+            <span class="site-nav-bottom">
+              <span class="site-nav-title">
+                <span>文章</span>
+                <span aria-hidden="true">文章</span>
+              </span>
+              <span class="site-nav-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 13 13">
+                  <path stroke="currentColor" stroke-width="1.5" d="m5.677 1 5.657 5.657m0 0-5.657 5.657m5.657-5.657H.02"/>
+                </svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 13 13">
+                  <path stroke="currentColor" stroke-width="1.5" d="m5.677 1 5.657 5.657m0 0-5.657 5.657m5.657-5.657H.02"/>
+                </svg>
+              </span>
+            </span>
+          </a>
+          <a class="site-nav-item" href="/photos" aria-current="page">
+            <span class="site-nav-label">Photography</span>
+            <span class="site-nav-bottom">
+              <span class="site-nav-title">
+                <span>摄影</span>
+                <span aria-hidden="true">摄影</span>
+              </span>
+              <span class="site-nav-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 13 13">
+                  <path stroke="currentColor" stroke-width="1.5" d="m5.677 1 5.657 5.657m0 0-5.657 5.657m5.657-5.657H.02"/>
+                </svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 13 13">
+                  <path stroke="currentColor" stroke-width="1.5" d="m5.677 1 5.657 5.657m0 0-5.657 5.657m5.657-5.657H.02"/>
+                </svg>
+              </span>
+            </span>
+          </a>
+          <a class="site-nav-item" href="/search">
+            <span class="site-nav-label">Search</span>
+            <span class="site-nav-bottom">
+              <span class="site-nav-title">
+                <span>搜索</span>
+                <span aria-hidden="true">搜索</span>
+              </span>
+              <span class="site-nav-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 13 13">
+                  <path stroke="currentColor" stroke-width="1.5" d="m5.677 1 5.657 5.657m0 0-5.657 5.657m5.657-5.657H.02"/>
+                </svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 13 13">
+                  <path stroke="currentColor" stroke-width="1.5" d="m5.677 1 5.657 5.657m0 0-5.657 5.657m5.657-5.657H.02"/>
+                </svg>
+              </span>
+            </span>
+          </a>
+          <a class="site-nav-item" href="/about">
+            <span class="site-nav-label">About</span>
+            <span class="site-nav-bottom">
+              <span class="site-nav-title">
+                <span>关于</span>
+                <span aria-hidden="true">关于</span>
+              </span>
+              <span class="site-nav-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 13 13">
+                  <path stroke="currentColor" stroke-width="1.5" d="m5.677 1 5.657 5.657m0 0-5.657 5.657m5.657-5.657H.02"/>
+                </svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 13 13">
+                  <path stroke="currentColor" stroke-width="1.5" d="m5.677 1 5.657 5.657m0 0-5.657 5.657m5.657-5.657H.02"/>
+                </svg>
+              </span>
+            </span>
+          </a>
+        </nav>
+      </header>
+
+      <section class="lh-albums" aria-labelledby="lh-albums-title">
+        <div class="lh-albums-head">
+          <div class="lh-sec-head">
+            <span class="lh-index">03.</span>
+            <span class="lh-dot" aria-hidden="true"></span>
+            <span>相册</span>
+          </div>
+          <a class="lh-more" href="/photos">全部相册</a>
+        </div>
+
+        <h2 class="lh-albums-title" id="lh-albums-title">按册子看</h2>
+
+        <div class="lh-cats" aria-label="分类">
+          <a href="/photos?c=city">城市 <span>32</span></a>
+          <a href="/photos?c=sea">海 <span>18</span></a>
+          <a href="/photos?c=indoor">室内 <span>12</span></a>
+          <a href="/photos?c=road">路上 <span>24</span></a>
+          <a href="/photos?c=people">人 <span>9</span></a>
+        </div>
+
+        <div class="lh-album-stack">
+          <article class="lh-album-card">
+            <div class="lh-card-info">
+              <div class="lh-card-head">
+                <span class="lh-card-idx">01</span>
+                <span class="lh-card-tag">城市</span>
+                <span class="lh-card-meta">2026 / 24 张</span>
+              </div>
+              <h3 class="lh-card-name"><a href="/photos/city">雨夜城市</a></h3>
+              <p class="lh-card-desc">雨、霓虹，和湿掉的鞋。深夜的街道比白天更长。</p>
+              <a class="lh-card-link" href="/photos/city">查看相册 →</a>
+            </div>
+            <div class="lh-card-media">
+              <img src="../assets/hero-city-dusk.jpg" alt="雨夜的城市河岸" width="1920" height="1080" loading="lazy" decoding="async">
+            </div>
+          </article>
+
+          <article class="lh-album-card">
+            <div class="lh-card-info">
+              <div class="lh-card-head">
+                <span class="lh-card-idx">02</span>
+                <span class="lh-card-tag">海</span>
+                <span class="lh-card-meta">2025 / 18 张</span>
+              </div>
+              <h3 class="lh-card-name"><a href="/photos/sea">海雾</a></h3>
+              <p class="lh-card-desc">能见度很低，海一直在响。雾把远处的东西一件件收走。</p>
+              <a class="lh-card-link" href="/photos/sea">查看相册 →</a>
+            </div>
+            <div class="lh-card-media">
+              <img src="../assets/photo-horizon.jpg" alt="海平线与低垂的云" width="2240" height="1680" loading="lazy" decoding="async">
+            </div>
+          </article>
+
+          <article class="lh-album-card">
+            <div class="lh-card-info">
+              <div class="lh-card-head">
+                <span class="lh-card-idx">03</span>
+                <span class="lh-card-tag">室内</span>
+                <span class="lh-card-meta">2024 / 12 张</span>
+              </div>
+              <h3 class="lh-card-name"><a href="/photos/indoor">室内光</a></h3>
+              <p class="lh-card-desc">下午三点的窗，和没有开灯的房间。光只落在桌子的一角。</p>
+              <a class="lh-card-link" href="/photos/indoor">查看相册 →</a>
+            </div>
+            <div class="lh-card-media">
+              <img src="../assets/photo-still.jpg" alt="室内静物与侧光" width="2240" height="1680" loading="lazy" decoding="async">
+            </div>
+          </article>
+
+          <article class="lh-album-card">
+            <div class="lh-card-info">
+              <div class="lh-card-head">
+                <span class="lh-card-idx">04</span>
+                <span class="lh-card-tag">路上</span>
+                <span class="lh-card-meta">2023 / 36 张</span>
+              </div>
+              <h3 class="lh-card-name"><a href="/photos/road">路上</a></h3>
+              <p class="lh-card-desc">车窗、站台、临时停下的地方。没有目的地的那些下午。</p>
+              <a class="lh-card-link" href="/photos/road">查看相册 →</a>
+            </div>
+            <div class="lh-card-media">
+              <img src="../assets/photo-warm.jpg" alt="路边的一处暖光" width="1920" height="1920" loading="lazy" decoding="async">
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <style>
+      :root {
+        --lh-bg: #e6eaeb;
+        --lh-card: #eef1f2;
+        --lh-ink: #222222;
+        --lh-side: clamp(20px, 2.08vw, 40px);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--lh-bg);
+        color: var(--lh-ink);
+        font-family: var(--twilight-font-sans);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .lh-annotation {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 28px;
+        padding: 0 var(--lh-side);
+        border-bottom: 1px solid rgba(34, 34, 34, 0.08);
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        color: rgba(34, 34, 34, 0.45);
+      }
+
+      .lh-albums {
+        padding: 120px var(--lh-side) 160px;
+        border-top: 1px solid rgba(34, 34, 34, 0.12);
+      }
+
+      .lh-albums-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+
+      .lh-sec-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 12px;
+        line-height: 1;
+        letter-spacing: 0.08em;
+        color: rgba(34, 34, 34, 0.5);
+      }
+
+      .lh-index {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .lh-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 999px;
+        background: currentColor;
+      }
+
+      .lh-more {
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-decoration-color: transparent;
+        text-underline-offset: 4px;
+        transition: text-decoration-color 200ms ease;
+      }
+
+      .lh-more:hover,
+      .lh-more:focus-visible {
+        text-decoration-color: currentColor;
+      }
+
+      .lh-albums-title {
+        margin: 48px 0 0 8%;
+        font-family: "Songti SC", "Noto Serif SC", "Yu Mincho", "Hiragino Mincho ProN", serif;
+        font-size: clamp(30px, 3.4vw, 52px);
+        font-weight: 400;
+        line-height: 1.3;
+        letter-spacing: -0.01em;
+      }
+
+      .lh-cats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 28px;
+        margin-top: 24px;
+        font-size: 12px;
+        letter-spacing: 0.04em;
+        color: rgba(34, 34, 34, 0.55);
+      }
+
+      .lh-cats a {
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-decoration-color: transparent;
+        text-underline-offset: 4px;
+        transition: text-decoration-color 200ms ease;
+      }
+
+      .lh-cats a:hover,
+      .lh-cats a:focus-visible {
+        text-decoration-color: currentColor;
+      }
+
+      .lh-cats span {
+        color: rgba(34, 34, 34, 0.35);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .lh-album-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+        margin-top: 72px;
+      }
+
+      /* 四张粘性卡片：下一张滚上来时，逐渐盖住上一张 */
+      .lh-album-card {
+        position: sticky;
+        top: 88px;
+        display: grid;
+        grid-template-columns: 34% minmax(0, 1fr);
+        gap: 40px;
+        height: clamp(520px, 68vh, 720px);
+        padding: 28px;
+        background: var(--lh-card);
+        border: 1px solid rgba(34, 34, 34, 0.08);
+      }
+
+      .lh-card-info {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: space-between;
+        min-width: 0;
+      }
+
+      .lh-card-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+      }
+
+      .lh-card-idx {
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        color: rgba(34, 34, 34, 0.4);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .lh-card-tag {
+        padding: 3px 8px;
+        border: 1px solid rgba(34, 34, 34, 0.22);
+        font-size: 10px;
+        line-height: 1.2;
+        letter-spacing: 0.06em;
+        color: rgba(34, 34, 34, 0.6);
+      }
+
+      .lh-card-meta {
+        margin-left: auto;
+        font-size: 11px;
+        letter-spacing: 0.04em;
+        color: rgba(34, 34, 34, 0.4);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .lh-card-name {
+        margin: 0;
+        font-family: "Songti SC", "Noto Serif SC", "Yu Mincho", "Hiragino Mincho ProN", serif;
+        font-size: clamp(30px, 3.4vw, 48px);
+        font-weight: 400;
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+      }
+
+      .lh-card-name a {
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-decoration-color: transparent;
+        text-underline-offset: 6px;
+        transition: text-decoration-color 200ms ease;
+      }
+
+      .lh-card-name a:hover,
+      .lh-card-name a:focus-visible {
+        text-decoration-color: currentColor;
+      }
+
+      .lh-card-desc {
+        max-width: 24em;
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.9;
+        color: rgba(34, 34, 34, 0.55);
+      }
+
+      .lh-card-link {
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-decoration-color: transparent;
+        text-underline-offset: 4px;
+        transition: text-decoration-color 200ms ease;
+      }
+
+      .lh-card-link:hover,
+      .lh-card-link:focus-visible {
+        text-decoration-color: currentColor;
+      }
+
+      .lh-card-media {
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      .lh-card-media img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .lh-albums :focus-visible {
+        outline: 2px solid var(--lh-ink);
+        outline-offset: 3px;
+      }
+
+      @media (max-width: 900px) {
+        .lh-albums {
+          padding: 88px var(--lh-side) 112px;
+        }
+
+        .lh-albums-title {
+          margin: 36px 0 0;
+        }
+
+        .lh-album-stack {
+          margin-top: 48px;
+        }
+
+        .lh-album-card {
+          position: static;
+          height: auto;
+          min-height: 0;
+          grid-template-columns: 1fr;
+          gap: 24px;
+          padding: 20px;
+        }
+
+        .lh-card-info {
+          gap: 18px;
+        }
+
+        .lh-card-media {
+          height: 320px;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .lh-albums {
+          padding: 72px var(--lh-side) 88px;
+        }
+
+        .lh-albums-title {
+          font-size: clamp(26px, 7.4vw, 36px);
+        }
+
+        .lh-cats {
+          gap: 8px 18px;
+        }
+
+        .lh-card-media {
+          height: 260px;
+        }
+
+        .lh-card-desc {
+          font-size: 12px;
+        }
+      }
+
+      /* ── 顶部导航 ── */
+      .site-nav {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: stretch;
+        height: 84px;
+        background: var(--twilight-card);
+        border-bottom: 1px solid var(--twilight-hairline);
+        color: var(--twilight-foreground);
+      }
+
+      .site-nav-left {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        padding: 0 24px 0 28px;
+      }
+
+      .site-nav-logo {
+        display: inline-flex;
+        align-items: center;
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .site-nav-logo img {
+        display: block;
+        width: 122px;
+        height: auto;
+      }
+
+      .site-nav-logo:hover { opacity: 0.72; }
+
+      .site-nav-logo:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 4px;
+      }
+
+      .site-nav-nav {
+        display: flex;
+        align-items: stretch;
+        justify-content: flex-end;
+      }
+
+      .site-nav-item {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 6px;
+        min-width: 171.56px;
+        padding: 18px 18.75px 0;
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .site-nav-label {
+        font-size: 13.125px;
+        font-weight: 400;
+        line-height: 1.1;
+        letter-spacing: 0;
+        color: color-mix(in srgb, currentColor 50%, transparent);
+        transition: color 200ms ease;
+      }
+
+      .site-nav-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .site-nav-title {
+        position: relative;
+        display: block;
+        height: 1.2em;
+        overflow: hidden;
+        font-size: 16.875px;
+        font-weight: 500;
+        line-height: 1.2;
+        letter-spacing: 0;
+      }
+
+      .site-nav-title span {
+        display: block;
+        white-space: nowrap;
+        transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .site-nav-title span + span {
+        position: absolute;
+        top: 100%;
+        left: 0;
+      }
+
+      .site-nav-item:hover .site-nav-title span,
+      .site-nav-item:focus-visible .site-nav-title span {
+        transform: translateY(-100%);
+      }
+
+      .site-nav-icon {
+        position: relative;
+        display: block;
+        flex: none;
+        width: 13px;
+        height: 13px;
+        overflow: hidden;
+      }
+
+      .site-nav-icon svg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .site-nav-icon svg + svg { transform: translateX(-14px); }
+
+      .site-nav-item:hover .site-nav-icon svg:first-child,
+      .site-nav-item:focus-visible .site-nav-icon svg:first-child {
+        transform: translateX(14px);
+      }
+
+      .site-nav-item:hover .site-nav-icon svg + svg,
+      .site-nav-item:focus-visible .site-nav-icon svg + svg {
+        transform: translateX(0);
+      }
+
+      .site-nav-item:hover .site-nav-label,
+      .site-nav-item:focus-visible .site-nav-label {
+        color: color-mix(in srgb, currentColor 78%, transparent);
+      }
+
+      .site-nav-item:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: -2px;
+      }
+
+      .site-nav-item[aria-current="page"] .site-nav-label { color: currentColor; }
+
+      @media (max-width: 1180px) {
+        .site-nav-item { min-width: 0; padding: 18px 14px 0; }
+      }
+
+      @media (max-width: 860px) {
+        .site-nav-label { display: none; }
+      }
+
+      @media (max-width: 767.98px) {
+        .site-nav {
+          grid-template-columns: minmax(0, 1fr);
+          height: auto;
+        }
+
+        .site-nav-left {
+          height: 60px;
+          padding: 0 16px;
+        }
+
+        .site-nav-logo img { width: 104px; }
+
+        .site-nav-nav {
+          justify-content: flex-start;
+          overflow-x: auto;
+        }
+
+        .site-nav-item {
+          flex: 1 0 auto;
+          min-height: 58px;
+          justify-content: center;
+          padding: 0 12px;
+        }
+      }
+    </style>
+</body>
+</html>

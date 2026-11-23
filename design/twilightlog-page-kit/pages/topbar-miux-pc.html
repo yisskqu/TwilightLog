@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>顶部栏 · MIUX 复刻 · PC</title>
+    <style id="theme-vars">
+:root {
+  /* 冷白底色与冷墨色：中性偏蓝的低饱和，保持单一色相 */
+  --twilight-background: #f5f7fa;
+  --twilight-foreground: #14161a;
+  --twilight-card: #fbfcfe;
+  --twilight-card-foreground: #14161a;
+  --twilight-popover: #fbfcfe;
+  --twilight-popover-foreground: #14161a;
+
+  /* 主色：低饱和雾蓝。墨色只负责文字，颜色集中在按钮、当前页与焦点 */
+  --twilight-primary: #3c5a6d;
+  --twilight-primary-foreground: #f5f7fa;
+  --twilight-primary-soft: #e2e9ee;
+
+  /* 彩色影像统一轻微降饱和，保留色相，避免与冷白底冲突 */
+  --twilight-photo-saturation: 0.92;
+
+  /* 次级表面与辅助文字 */
+  --twilight-muted: #e9edf2;
+  --twilight-muted-foreground: #626a75;
+
+  /* 发丝线与输入描边 */
+  --twilight-border: #d6dbe2;
+  --twilight-input: #d6dbe2;
+  --twilight-ring: #14161a;
+
+  /* 圆角：克制，仅 2 / 4 / 8 */
+  --twilight-radius-sm: 2px;
+  --twilight-radius-md: 4px;
+  --twilight-radius-lg: 8px;
+
+  /* 字体：拉丁用几何无衬线，中文回落到系统黑体 */
+  --twilight-font-sans: "Inter", "Helvetica Neue", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --twilight-font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+
+  /* 排版节奏 */
+  --twilight-label-size: 14px;
+  --twilight-body-size: 17px;
+  --twilight-title-size: 21px;
+  --twilight-hairline: rgba(20, 22, 26, 0.1);
+}
+
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-background: var(--twilight-background);
+    --color-foreground: var(--twilight-foreground);
+    --color-card: var(--twilight-card);
+    --color-card-foreground: var(--twilight-card-foreground);
+    --color-popover: var(--twilight-popover);
+    --color-popover-foreground: var(--twilight-popover-foreground);
+    --color-primary: var(--twilight-primary);
+    --color-primary-foreground: var(--twilight-primary-foreground);
+    --color-muted: var(--twilight-muted);
+    --color-muted-foreground: var(--twilight-muted-foreground);
+    --color-border: var(--twilight-border);
+    --color-input: var(--twilight-input);
+    --color-ring: var(--twilight-ring);
+    --radius-sm: var(--twilight-radius-sm);
+    --radius-md: var(--twilight-radius-md);
+    --radius-lg: var(--twilight-radius-lg);
+  }
+  @layer base {
+    body { background: var(--twilight-background); color: var(--twilight-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <style id="semantic-token-fallback">
+      .bg-background { background-color: var(--twilight-background); }
+      .text-background { color: var(--twilight-background); }
+      .border-background { border-color: var(--twilight-background); }
+      .ring-background { --tw-ring-color: var(--twilight-background); }
+      .bg-foreground { background-color: var(--twilight-foreground); }
+      .text-foreground { color: var(--twilight-foreground); }
+      .border-foreground { border-color: var(--twilight-foreground); }
+      .ring-foreground { --tw-ring-color: var(--twilight-foreground); }
+      .bg-card { background-color: var(--twilight-card); }
+      .text-card { color: var(--twilight-card); }
+      .border-card { border-color: var(--twilight-card); }
+      .ring-card { --tw-ring-color: var(--twilight-card); }
+      .bg-card-foreground { background-color: var(--twilight-card-foreground); }
+      .text-card-foreground { color: var(--twilight-card-foreground); }
+      .border-card-foreground { border-color: var(--twilight-card-foreground); }
+      .ring-card-foreground { --tw-ring-color: var(--twilight-card-foreground); }
+      .bg-popover { background-color: var(--twilight-popover); }
+      .text-popover { color: var(--twilight-popover); }
+      .border-popover { border-color: var(--twilight-popover); }
+      .ring-popover { --tw-ring-color: var(--twilight-popover); }
+      .bg-popover-foreground { background-color: var(--twilight-popover-foreground); }
+      .text-popover-foreground { color: var(--twilight-popover-foreground); }
+      .border-popover-foreground { border-color: var(--twilight-popover-foreground); }
+      .ring-popover-foreground { --tw-ring-color: var(--twilight-popover-foreground); }
+      .bg-primary { background-color: var(--twilight-primary); }
+      .text-primary { color: var(--twilight-primary); }
+      .border-primary { border-color: var(--twilight-primary); }
+      .ring-primary { --tw-ring-color: var(--twilight-primary); }
+      .bg-primary-foreground { background-color: var(--twilight-primary-foreground); }
+      .text-primary-foreground { color: var(--twilight-primary-foreground); }
+      .border-primary-foreground { border-color: var(--twilight-primary-foreground); }
+      .ring-primary-foreground { --tw-ring-color: var(--twilight-primary-foreground); }
+      .bg-muted { background-color: var(--twilight-muted); }
+      .text-muted { color: var(--twilight-muted); }
+      .border-muted { border-color: var(--twilight-muted); }
+      .ring-muted { --tw-ring-color: var(--twilight-muted); }
+      .bg-muted-foreground { background-color: var(--twilight-muted-foreground); }
+      .text-muted-foreground { color: var(--twilight-muted-foreground); }
+      .border-muted-foreground { border-color: var(--twilight-muted-foreground); }
+      .ring-muted-foreground { --tw-ring-color: var(--twilight-muted-foreground); }
+      .bg-border { background-color: var(--twilight-border); }
+      .text-border { color: var(--twilight-border); }
+      .border-border { border-color: var(--twilight-border); }
+      .ring-border { --tw-ring-color: var(--twilight-border); }
+      .bg-input { background-color: var(--twilight-input); }
+      .text-input { color: var(--twilight-input); }
+      .border-input { border-color: var(--twilight-input); }
+      .ring-input { --tw-ring-color: var(--twilight-input); }
+      .bg-ring { background-color: var(--twilight-ring); }
+      .text-ring { color: var(--twilight-ring); }
+      .border-ring { border-color: var(--twilight-ring); }
+      .ring-ring { --tw-ring-color: var(--twilight-ring); }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+    </style>
+</head>
+<body class="font-sans antialiased">
+    <main>
+      <div class="tb-stage">
+        <header class="tb-bar" id="miux-topbar">
+          <div class="tb-left">
+            <a class="tb-logo" href="/" aria-label="TwilightLog 首页">
+              <img src="../assets/logo-hikkitai.svg" alt="TwilightLog" style="width: 163px; height: 65.8333px; flex-grow: 0; flex-shrink: 0; flex-basis: auto;">
+            </a>
+          </div>
+
+          <nav class="tb-right" aria-label="主导航">
+            <a class="tb-navitem" href="/articles">
+              <span class="tb-navlabel">Articles</span>
+              <span class="tb-navbottom">
+                <span class="tb-navtitle">
+                  <span>文章</span>
+                  <span aria-hidden="true">文章</span>
+                </span>
+                <span class="tb-navicon" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 13 13">
+                    <path stroke="currentColor" stroke-width="1.5" d="m5.677 1 5.657 5.657m0 0-5.657 5.657m5.657-5.657H.02"></path>
+                  </svg>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 13 13">
+                    <path stroke="currentColor" stroke-width="1.5" d="m5.677 1 5.657 5.657m0 0-5.657 5.657m5.657-5.657H.02"></path>
+                  </svg>
+                </span>
+              </span>
+            </a>
+
+            <a class="tb-navitem" href="/photos">
+              <span class="tb-navlabel">Photography</span>
+              <span class="tb-navbottom">
+                <span class="tb-navtitle">
+                  <span>摄影</span>
+                  <span aria-hidden="true">摄影</span>
+                </span>
+                <span class="tb-navicon" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 13 13">
+                    <path stroke="currentColor" stroke-width="1.5" d="m5.677 1 5.657 5.657m0 0-5.657 5.657m5.657-5.657H.02"></path>
+                  </svg>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 13 13">
+                    <path stroke="currentColor" stroke-width="1.5" d="m5.677 1 5.657 5.657m0 0-5.657 5.657m5.657-5.657H.02"></path>
+                  </svg>
+                </span>
+              </span>
+            </a>
+
+            <a class="tb-navitem" href="/search">
+              <span class="tb-navlabel">Search</span>
+              <span class="tb-navbottom">
+                <span class="tb-navtitle">
+                  <span>搜索</span>
+                  <span aria-hidden="true">搜索</span>
+                </span>
+                <span class="tb-navicon" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 13 13">
+                    <path stroke="currentColor" stroke-width="1.5" d="m5.677 1 5.657 5.657m0 0-5.657 5.657m5.657-5.657H.02"></path>
+                  </svg>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 13 13">
+                    <path stroke="currentColor" stroke-width="1.5" d="m5.677 1 5.657 5.657m0 0-5.657 5.657m5.657-5.657H.02"></path>
+                  </svg>
+                </span>
+              </span>
+            </a>
+
+            <a class="tb-navitem" href="/about">
+              <span class="tb-navlabel">About</span>
+              <span class="tb-navbottom">
+                <span class="tb-navtitle">
+                  <span>关于</span>
+                  <span aria-hidden="true">关于</span>
+                </span>
+                <span class="tb-navicon" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 13 13">
+                    <path stroke="currentColor" stroke-width="1.5" d="m5.677 1 5.657 5.657m0 0-5.657 5.657m5.657-5.657H.02"></path>
+                  </svg>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 13 13">
+                    <path stroke="currentColor" stroke-width="1.5" d="m5.677 1 5.657 5.657m0 0-5.657 5.657m5.657-5.657H.02"></path>
+                  </svg>
+                </span>
+              </span>
+            </a>
+          </nav>
+
+          <div class="tb-indicator" aria-hidden="true"></div>
+        </header>
+      </div>
+    </main>
+
+    <style id="critical-layout">
+      :root {
+        --tb-paper: #ffffff;
+        --tb-ink: #333335;
+        --tb-ink-soft: rgba(0, 0, 0, 0.5);
+        --tb-hairline: rgba(0, 0, 0, 0.1);
+        --tb-bar-h: 84px;
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        overflow-x: hidden;
+        font-family: var(--twilight-font-sans);
+        background: var(--twilight-background);
+        color: var(--twilight-foreground);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .tb-stage {
+        position: relative;
+        background: var(--tb-paper);
+        color: var(--tb-ink);
+      }
+
+      /* ── 顶部栏 ── */
+      .tb-bar {
+        position: sticky;
+        top: 0;
+        z-index: 999;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: stretch;
+        height: var(--tb-bar-h);
+        background: var(--tb-paper);
+        border-bottom: 1px solid var(--tb-hairline);
+      }
+
+      .tb-left {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        padding: 0 24px 0 28px;
+      }
+
+      .tb-logo {
+        display: inline-flex;
+        align-items: center;
+        color: var(--tb-ink);
+        text-decoration: none;
+      }
+
+      .tb-logo img {
+        display: block;
+        width: 122px;
+        height: auto;
+      }
+
+      .tb-logo:hover { opacity: 0.72; }
+
+      .tb-logo:focus-visible {
+        outline: 2px solid var(--tb-ink);
+        outline-offset: 4px;
+      }
+
+      /* 右侧导航：小标签 + 标题 + 箭头 */
+      .tb-right {
+        display: flex;
+        align-items: stretch;
+        justify-content: flex-end;
+      }
+
+      .tb-navitem {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 6px;
+        min-width: 171.56px;
+        padding: 18px 18.75px 0;
+        color: var(--tb-ink);
+        text-decoration: none;
+      }
+
+      .tb-navlabel {
+        font-size: 13.125px;
+        font-weight: 400;
+        line-height: 1.1;
+        letter-spacing: 0;
+        color: var(--tb-ink-soft);
+        transition: color 200ms ease;
+      }
+
+      .tb-navbottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .tb-navtitle {
+        position: relative;
+        display: block;
+        height: 1.2em;
+        overflow: hidden;
+        font-size: 16.875px;
+        font-weight: 500;
+        line-height: 1.2;
+        letter-spacing: 0;
+      }
+
+      .tb-navtitle span {
+        display: block;
+        white-space: nowrap;
+        transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .tb-navtitle span + span {
+        position: absolute;
+        top: 100%;
+        left: 0;
+      }
+
+      .tb-navitem:hover .tb-navtitle span:first-child,
+      .tb-navitem:focus-visible .tb-navtitle span:first-child {
+        transform: translateY(-100%);
+      }
+
+      .tb-navitem:hover .tb-navtitle span + span,
+      .tb-navitem:focus-visible .tb-navtitle span + span {
+        transform: translateY(-100%);
+      }
+
+      .tb-navicon {
+        position: relative;
+        display: block;
+        flex: none;
+        width: 13px;
+        height: 13px;
+        overflow: hidden;
+      }
+
+      .tb-navicon svg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .tb-navicon svg + svg { transform: translateX(-14px); }
+
+      .tb-navitem:hover .tb-navicon svg:first-child,
+      .tb-navitem:focus-visible .tb-navicon svg:first-child {
+        transform: translateX(14px);
+      }
+
+      .tb-navitem:hover .tb-navicon svg + svg,
+      .tb-navitem:focus-visible .tb-navicon svg + svg {
+        transform: translateX(0);
+      }
+
+      .tb-navitem:hover .tb-navlabel,
+      .tb-navitem:focus-visible .tb-navlabel {
+        color: rgba(0, 0, 0, 0.78);
+      }
+
+      .tb-navitem:focus-visible {
+        outline: 2px solid var(--tb-ink);
+        outline-offset: -2px;
+      }
+
+      /* 滚动进度线 */
+      .tb-indicator {
+        position: absolute;
+        bottom: -0.5px;
+        left: 0;
+        width: var(--p, 0%);
+        height: 1px;
+        background: var(--tb-ink);
+        transition: width 120ms linear;
+        pointer-events: none;
+      }
+
+      /* ── 窄屏降级：导航转为第二行 ── */
+      @media (max-width: 1279.98px) {
+        .tb-navitem { min-width: 0; padding: 18px 14px 0; }
+        .tb-left { padding-left: 20px; }
+        .tb-logo img { width: 108px; }
+      }
+
+      @media (max-width: 899.98px) {
+        .tb-bar {
+          grid-template-columns: minmax(0, 1fr);
+          height: auto;
+        }
+
+        .tb-left {
+          align-items: center;
+          height: 64px;
+          padding: 0 16px;
+          border-bottom: 1px solid var(--tb-hairline);
+        }
+
+        .tb-logo img { width: 88px; }
+
+        .tb-right {
+          justify-content: flex-start;
+          overflow-x: auto;
+        }
+
+        .tb-navitem {
+          flex: 1 0 auto;
+          min-height: 62px;
+          justify-content: center;
+          padding: 0 12px;
+        }
+
+        .tb-navlabel { font-size: 11px; }
+        .tb-navtitle { font-size: 15px; }
+      }
+
+      @media (max-width: 559.98px) {
+        .tb-navlabel { display: none; }
+        .tb-navbottom { gap: 8px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .tb-logo,
+        .tb-indicator,
+        .tb-navlabel,
+        .tb-navtitle span,
+        .tb-navicon svg {
+          transition: none;
+        }
+      }
+    </style>
+
+    <script>
+      (function () {
+        var indicator = document.querySelector('.tb-indicator');
+
+        function updateIndicator() {
+          var doc = document.documentElement;
+          var max = Math.max(0, doc.scrollHeight - doc.clientHeight);
+          var ratio = max > 0 ? doc.scrollTop / max : 0;
+          indicator.style.setProperty('--p', (Math.min(1, Math.max(0, ratio)) * 100).toFixed(2) + '%');
+        }
+
+        window.addEventListener('scroll', updateIndicator, { passive: true });
+        window.addEventListener('resize', updateIndicator);
+        updateIndicator();
+      })();
+    </script>
+
+    <script>lucide.createIcons();</script>
+</body>
+</html>

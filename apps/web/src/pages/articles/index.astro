@@ -4,6 +4,28 @@ import ColumnCard from "../../components/ColumnCard.astro";
 import { listArticleColumns } from "../../lib/api";
 
 const columns = await listArticleColumns();
+
+const tagCounts = new Map<string, number>();
+for (const column of columns.items) {
+  for (const tag of column.tags) {
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+  }
+}
+const filterTags = [...tagCounts.entries()]
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "zh-CN"))
+  .map(([tag]) => tag);
+
+const pad2 = (value: number) => String(value).padStart(2, "0");
+const totalArticles = columns.items.reduce((sum, column) => sum + column.articleCount, 0);
+const latestUpdated =
+  columns.items
+    .map((column) => column.updatedAt)
+    .filter(Boolean)
+    .sort()
+    .at(-1)
+    ?.slice(0, 10)
+    .replaceAll("-", ".") ?? "—";
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
@@ -15,20 +37,96 @@ const jsonLd = {
 ---
 
 <BaseLayout
+  home
   title="文章"
   description="TwilightLog 的文章专栏：技术笔记、旅记与生活随想。"
   jsonLd={jsonLd}
 >
   <div class="wrap">
     <header class="page-head">
-      <p class="eyebrow">Articles</p>
-      <h1 class="display">文章专栏</h1>
-      <p class="lede">按主题整理的写作。每个专栏下是持续更新的文章列表，可以按标签、日期与时间排序筛选。</p>
+      <div class="quiet-meta reveal">
+        <span>文章</span>
+        <span>
+          {pad2(columns.items.length)} 个专栏 · {pad2(totalArticles)} 篇文章 · 更新于 {latestUpdated}
+        </span>
+      </div>
+      <h1 class="display reveal" style="--reveal-delay: 60ms">文章</h1>
+      <p class="lede reveal" style="--reveal-delay: 120ms">
+        技术、旅记与生活随想，按专栏归档为一份可检索的目录。
+      </p>
     </header>
+
+    {
+      columns.items.length > 0 ? (
+        <div class="filter-bar index-rail reveal" data-column-filter style="--reveal-delay: 120ms">
+          <div class="filter-row filter-row-search">
+            <div class="field grow search-field">
+              <label for="column-q">搜索</label>
+              <input
+                id="column-q"
+                type="search"
+                placeholder="专栏名称、简介或标签"
+                autocomplete="off"
+                data-filter-q
+              />
+            </div>
+            <div class="search-actions">
+              <button type="button" class="search-action" data-column-reset>重置</button>
+            </div>
+            <div class="field filter-sort search-sort">
+              <label for="column-sort">排序</label>
+              <div class="select-wrap">
+                <select id="column-sort" data-filter-sort>
+                  <option value="updated">更新时间 · 最新</option>
+                  <option value="oldest">更新时间 · 最早</option>
+                  <option value="count">文章数量 · 最多</option>
+                  <option value="name">名称 · A→Z</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          {filterTags.length > 0 ? (
+            <div class="filter-row rail-tags">
+              <div class="field grow">
+                <span class="rail-label">标签</span>
+                <div class="tag-picker" role="group" aria-label="按标签筛选">
+                  <button
+                    type="button"
+                    class="tag-toggle"
+                    data-filter-tag="*"
+                    aria-pressed="true"
+                  >
+                    全部
+                  </button>
+                  {filterTags.map((tag) => (
+                    <button
+                      type="button"
+                      class="tag-toggle"
+                      data-filter-tag={tag}
+                      aria-pressed="false"
+                    >
+                      {tag}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : null}
+        </div>
+      ) : null
+    }
+
+    {columns.items.length > 0 ? (
+      <h2 class="sr-only">文章专栏</h2>
+      <div class="list-head reveal">
+        <strong>目次</strong>
+        <span>共 <span data-list-count>{pad2(columns.items.length)}</span> 栏</span>
+      </div>
+    ) : null}
 
     <div class="column-list">
       {
-        columns.items.map((column) => (
+        columns.items.map((column, index) => (
           <ColumnCard
             href={`/articles/${column.slug}`}
             name={column.name}
@@ -36,10 +134,23 @@ const jsonLd = {
             cover={column.cover}
             count={column.articleCount}
             countLabel="篇文章"
+            reveal
+            revealDelay={Math.min(index, 5) * 60}
+            dataTags={column.tags.join("|")}
+            dataText={[column.name, column.description, column.tags.join(" ")]
+              .join(" ")
+              .toLowerCase()}
+            dataUpdated={column.updatedAt}
+            dataCount={column.articleCount}
+            dataName={column.name}
           />
         ))
       }
     </div>
+
+    <p class="filter-empty" data-filter-empty hidden>
+      没有匹配的专栏，换一个关键词或标签试试。
+    </p>
 
     {
       columns.items.length === 0 ? (
@@ -51,3 +162,334 @@ const jsonLd = {
     }
   </div>
 </BaseLayout>
+
+<style>
+  /* ── 检索带：去掉方框，只留下划线 ── */
+
+  .filter-bar.index-rail {
+    gap: 22px;
+    margin-top: 0;
+    padding: 26px 0 30px;
+  }
+
+  .index-rail .field label,
+  .index-rail .rail-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(32, 37, 40, 0.68);
+  }
+
+  .index-rail .field input {
+    font-size: 15px;
+  }
+
+  .index-rail .field input::placeholder {
+    color: rgba(32, 37, 40, 0.3);
+  }
+
+  .index-rail .filter-sort {
+    min-width: 168px;
+  }
+
+  /* ── 检索行：收窄搜索框 + 重置 + 排序 ── */
+
+  .filter-row-search {
+    align-items: flex-end;
+  }
+
+  /* 搜索框宽约为整行的 1/3。 */
+  .filter-row .field.grow.search-field {
+    flex: 0 1 33.333%;
+    max-width: 420px;
+  }
+
+  .search-field input:focus,
+  .search-field input:focus-visible,
+  .search-sort select:focus {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .search-sort select:focus-visible {
+    outline: 2px solid #202528;
+    outline-offset: 4px;
+  }
+
+  .search-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .search-action {
+    padding: 8px 18px 9px;
+    border: 1px solid rgba(32, 37, 40, 0.28);
+    border-radius: 0;
+    background: transparent;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: #202528;
+    transition: border-color 200ms ease;
+  }
+
+  .search-action:hover,
+  .search-action:focus-visible {
+    border-color: #202528;
+  }
+
+  .search-sort {
+    margin-left: auto;
+  }
+
+  .search-sort .select-wrap {
+    display: block;
+  }
+
+  .filter-row .search-sort select {
+    padding-left: 10px;
+  }
+
+  .search-sort option {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  @media (max-width: 760px) {
+    .filter-row .field.grow.search-field {
+      flex: 1 1 100%;
+      max-width: none;
+    }
+
+    .search-sort {
+      margin-left: 0;
+    }
+  }
+
+  .index-rail .tag-picker {
+    align-items: baseline;
+    gap: 0 clamp(16px, 2vw, 26px);
+    padding-top: 2px;
+  }
+
+  .index-rail .tag-toggle {
+    position: relative;
+    padding: 4px 0;
+    border: 0;
+    background: transparent;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: rgba(32, 37, 40, 0.7);
+  }
+
+  .index-rail .tag-toggle::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 300ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .index-rail .tag-toggle:hover {
+    color: var(--home-ink);
+  }
+
+  .index-rail .tag-toggle:hover::after,
+  .index-rail .tag-toggle[aria-pressed="true"]::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+
+  .index-rail .tag-toggle[aria-pressed="true"] {
+    color: var(--home-ink);
+    text-decoration: none;
+  }
+
+  /* ── 目次标题 ── */
+
+  .list-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 0 14px;
+    border-bottom: 1px solid var(--home-hairline);
+  }
+
+  .list-head strong {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--home-ink);
+  }
+
+  .list-head span {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(32, 37, 40, 0.68);
+  }
+
+  /* 目录序号用衬线数字，比等宽字更像印刷页码。 */
+  .column-list .column-card::before {
+    padding-top: 9px;
+    font-family: var(--font-display);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: rgba(32, 37, 40, 0.3);
+  }
+
+  /* 悬停时标题右侧浮出箭头，点明整行可点。 */
+  .column-list .column-card h3::after {
+    content: "→";
+    display: inline-block;
+    margin-left: 10px;
+    font-family: var(--font-sans);
+    font-size: 0.8em;
+    color: var(--home-mist);
+    opacity: 0;
+    transform: translateX(-6px);
+    transition:
+      opacity 300ms ease,
+      transform 300ms ease;
+  }
+
+  .column-list .column-card:hover h3::after,
+  .column-list .column-card:focus-visible h3::after {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .filter-empty {
+    margin: 0;
+    padding: 48px 0 56px;
+    font-size: 14px;
+    letter-spacing: 0.02em;
+    color: rgba(34, 34, 34, 0.68);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .index-rail .tag-toggle::after,
+    .column-list .column-card h3::after {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>("[data-column-filter]");
+  if (bar) {
+    const queryInput = bar.querySelector<HTMLInputElement>("[data-filter-q]");
+    const sortSelect = bar.querySelector<HTMLSelectElement>("[data-filter-sort]");
+    const resetButton = bar.querySelector<HTMLButtonElement>("[data-column-reset]");
+    const tagButtons = Array.from(bar.querySelectorAll<HTMLButtonElement>("[data-filter-tag]"));
+    const list = document.querySelector<HTMLElement>(".column-list");
+    const cards = Array.from(document.querySelectorAll<HTMLElement>(".column-card"));
+    const empty = document.querySelector<HTMLElement>("[data-filter-empty]");
+    const listCount = document.querySelector<HTMLElement>("[data-list-count]");
+
+    const normalize = (value: string) => value.trim().toLowerCase();
+
+    const timestamp = (card: HTMLElement) => {
+      const value = Date.parse(card.dataset.updated ?? "");
+      return Number.isNaN(value) ? 0 : value;
+    };
+
+    const sortCards = (mode: string) => {
+      if (!list) return;
+      const sorted = [...cards].sort((a, b) => {
+        switch (mode) {
+          case "count":
+            return Number(b.dataset.count ?? 0) - Number(a.dataset.count ?? 0);
+          case "name":
+            return (a.dataset.name ?? "").localeCompare(b.dataset.name ?? "", "zh-CN");
+          case "oldest":
+            return timestamp(a) - timestamp(b);
+          default:
+            return timestamp(b) - timestamp(a);
+        }
+      });
+      for (const card of sorted) {
+        list.appendChild(card);
+      }
+    };
+
+    const apply = () => {
+      const query = normalize(queryInput?.value ?? "");
+      const activeTags = tagButtons
+        .filter(
+          (button) =>
+            button.dataset.filterTag !== "*" && button.getAttribute("aria-pressed") === "true",
+        )
+        .map((button) => button.dataset.filterTag ?? "");
+
+      let total = 0;
+      for (const card of cards) {
+        const tags = (card.dataset.tags ?? "").split("|").filter(Boolean);
+        const matchTag = activeTags.length === 0 || activeTags.some((tag) => tags.includes(tag));
+        const matchQuery = !query || (card.dataset.text ?? "").includes(query);
+        const show = matchTag && matchQuery;
+
+        card.hidden = !show;
+        if (show) {
+          total++;
+        }
+      }
+
+      if (empty) {
+        empty.hidden = total > 0;
+      }
+
+      if (listCount) {
+        listCount.textContent = String(total).padStart(2, "0");
+      }
+    };
+
+    queryInput?.addEventListener("input", apply);
+
+    for (const button of tagButtons) {
+      button.addEventListener("click", () => {
+        if (button.dataset.filterTag === "*") {
+          for (const item of tagButtons) {
+            item.setAttribute("aria-pressed", String(item === button));
+          }
+        } else {
+          const next = button.getAttribute("aria-pressed") !== "true";
+          button.setAttribute("aria-pressed", String(next));
+          tagButtons
+            .find((item) => item.dataset.filterTag === "*")
+            ?.setAttribute("aria-pressed", "false");
+        }
+        apply();
+      });
+    }
+
+    sortSelect?.addEventListener("change", () => {
+      sortCards(sortSelect.value);
+      apply();
+    });
+
+    resetButton?.addEventListener("click", () => {
+      if (queryInput) queryInput.value = "";
+      if (sortSelect) sortSelect.value = "updated";
+      for (const button of tagButtons) {
+        button.setAttribute("aria-pressed", String(button.dataset.filterTag === "*"));
+      }
+      sortCards("updated");
+      apply();
+    });
+
+    sortCards(sortSelect?.value ?? "updated");
+    apply();
+  }
+</script>

@@ -9,13 +9,45 @@ interface Props {
   cover: Asset | null;
   count: number;
   countLabel: string;
+  /** 供页面筛选脚本使用的元数据。 */
+  dataTags?: string;
+  dataText?: string;
+  dataUpdated?: string;
+  dataCount?: number;
+  dataName?: string;
+  /** 滚动显现（复用 BaseLayout 的 .reveal 观察器）。 */
+  reveal?: boolean;
+  revealDelay?: number;
 }
 
-const { href, name, description, cover, count, countLabel } = Astro.props;
+const {
+  href,
+  name,
+  description,
+  cover,
+  count,
+  countLabel,
+  dataTags,
+  dataText,
+  dataUpdated,
+  dataCount,
+  dataName,
+  reveal = false,
+  revealDelay = 0,
+} = Astro.props;
 const image = imageSource(cover, "w480");
 ---
 
-<a class="column-card" href={href}>
+<a
+  class:list={["column-card", { reveal }]}
+  style={reveal ? `--reveal-delay: ${revealDelay}ms;` : undefined}
+  href={href}
+  data-tags={dataTags}
+  data-text={dataText}
+  data-updated={dataUpdated}
+  data-count={dataCount}
+  data-name={dataName}
+>
   <div class="thumb">
     {image ? <img src={image.src} width={image.width} height={image.height} alt="" loading="lazy" /> : null}
   </div>

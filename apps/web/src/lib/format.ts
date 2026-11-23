@@ -1,4 +1,5 @@
 import type { Asset, AssetVariant } from "./api";
+import { API_BASE_URL } from "./api";
 
 const DATE = new Intl.DateTimeFormat("zh-CN", {
   timeZone: "Asia/Shanghai",
@@ -39,6 +40,20 @@ export interface ImageSource {
 
 const WIDTH_ORDER: AssetVariant["name"][] = ["w480", "w960", "w1440", "w2048", "w2560"];
 
+/**
+ * 构建期 API 返回的图片地址带有 API 的绝对域名。若该地址与构建 API 同源，
+ * 输出为站内相对路径，避免把 localhost 等构建地址固化进静态 HTML；
+ * 指向 CDN 等其他域名时保持绝对地址。
+ */
+function assetPath(url: string): string {
+  try {
+    const parsed = new URL(url, API_BASE_URL);
+    return parsed.origin === new URL(API_BASE_URL).origin ? `${parsed.pathname}${parsed.search}` : url;
+  } catch {
+    return url;
+  }
+}
+
 /** Pick a display variant, falling back to the closest one the API returned. */
 export function imageSource(asset: Asset | null | undefined, preferred = "w960"): ImageSource | null {
   if (!asset?.variants?.length) return null;
@@ -51,8 +66,8 @@ export function imageSource(asset: Asset | null | undefined, preferred = "w960")
     variants.find((variant) => WIDTH_ORDER.indexOf(variant.name) >= preferredIndex) ??
     variants[variants.length - 1];
   return {
-    src: chosen.url,
-    srcset: variants.map((variant) => `${variant.url} ${variant.width}w`).join(", "),
+    src: assetPath(chosen.url),
+    srcset: variants.map((variant) => `${assetPath(variant.url)} ${variant.width}w`).join(", "),
     width: chosen.width,
     height: chosen.height,
   };

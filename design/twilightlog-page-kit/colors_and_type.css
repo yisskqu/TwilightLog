@@ -7,9 +7,13 @@
   --twilight-popover: #fbfcfe;
   --twilight-popover-foreground: #14161a;
 
-  /* 单一主色：墨色本身即主色，不引入第二种饱和色相 */
-  --twilight-primary: #14161a;
+  /* 主色：低饱和雾蓝。墨色只负责文字，颜色集中在按钮、当前页与焦点 */
+  --twilight-primary: #3c5a6d;
   --twilight-primary-foreground: #f5f7fa;
+  --twilight-primary-soft: #e2e9ee;
+
+  /* 彩色影像统一轻微降饱和，保留色相，避免与冷白底冲突 */
+  --twilight-photo-saturation: 0.92;
 
   /* 次级表面与辅助文字 */
   --twilight-muted: #e9edf2;

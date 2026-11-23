@@ -4,37 +4,163 @@ import Explorer from "../components/Explorer";
 import { listTags } from "../lib/api";
 
 const [articleTags, photoTags] = await Promise.all([listTags("article"), listTags("photo")]);
+const pad2 = (value: number) => String(value).padStart(2, "0");
+const isChinese = (tag: string) => /[\u4e00-\u9fff]/.test(tag);
+const sortTags = (tags: string[]) =>
+  [...tags].sort((a, b) => {
+    const byKind = Number(!isChinese(a)) - Number(!isChinese(b));
+    return byKind !== 0 ? byKind : a.localeCompare(b, "zh-CN");
+  });
 ---
 
 <BaseLayout
+  home
   title="搜索"
   description="搜索 TwilightLog 的文章、专栏、相册与照片，支持多标签同时包含、日期筛选与排序。"
   canonical="/search"
   noindex
 >
-  <div class="wrap">
+  <div class="wrap search-page">
     <header class="page-head">
-      <p class="eyebrow">Search</p>
-      <h1 class="display">搜索与筛选</h1>
-      <p class="lede">
-        输入关键词，或组合标签、日期与排序条件。标签为“同时包含”逻辑；条件会写入地址栏，从详情页返回时仍会保留。
+      <div class="quiet-meta reveal">
+        <span>搜索</span>
+        <span>{pad2(articleTags.length)} 个文章标签 · {pad2(photoTags.length)} 个摄影标签</span>
+      </div>
+      <h1 class="display reveal" style="--reveal-delay: 60ms">搜索</h1>
+      <p class="lede reveal" style="--reveal-delay: 120ms">
+        关键词、标签、日期与类型可以任意组合；条件会写入地址栏，方便回看与分享。
       </p>
     </header>
 
+    <h2 class="sr-only">搜索结果</h2>
     <Explorer
       client:load
       kind="search"
       endpoint="/api/v1/search"
       initialItems={[]}
-      initialTotal={0}
       initialTotalPages={0}
       typeFilter
       tagGroups={[
-        { key: "article", label: "文章标签", tags: articleTags },
-        { key: "photo", label: "摄影标签", tags: photoTags },
+        { key: "article", label: "文章标签", tags: sortTags(articleTags) },
+        { key: "photo", label: "摄影标签", tags: sortTags(photoTags) },
       ]}
       emptyTitle="还没有匹配的内容"
       emptyText="试试其他关键词，或者调整标签和日期范围。"
     />
   </div>
 </BaseLayout>
+
+<style>
+  .search-page :global(.explorer) {
+    margin-top: 0;
+  }
+
+  .search-page :global(.explorer .filter-bar) {
+    display: grid;
+    gap: 28px;
+    padding: 30px 0 34px;
+  }
+
+  .search-page :global(.explorer .filter-row:first-child) {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)
+      minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 24px;
+  }
+
+  .search-page :global(.explorer .filter-row:first-child .field) {
+    min-width: 0;
+  }
+
+  .search-page :global(.explorer .filter-row:first-child .field.grow) {
+    max-width: none;
+  }
+
+  .search-page :global(.explorer .field input) {
+    font-size: 15px;
+  }
+
+  .search-page :global(.explorer input[type="date"]) {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+
+  .search-page :global(.explorer input[type="date"]::-webkit-calendar-picker-indicator) {
+    opacity: 0.45;
+  }
+
+  .search-page :global(.explorer .filter-actions .btn.ghost) {
+    padding: 0 0 10px;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    background: transparent;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: rgba(26, 30, 32, 0.56);
+    transition:
+      color 200ms ease,
+      border-color 200ms ease;
+  }
+
+  .search-page :global(.explorer .filter-actions .btn.ghost:hover:not(:disabled)) {
+    border-bottom-color: currentColor;
+    color: var(--home-ink);
+  }
+
+  .search-page :global(.explorer .filter-row + .filter-row) {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+  }
+
+  .search-page :global(.explorer .filter-row + .filter-row .field.grow) {
+    max-width: none;
+  }
+
+  .search-page :global(.explorer .tag-picker) {
+    gap: 4px 18px;
+  }
+
+  .search-page :global(.explorer .empty-state) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 56px 0;
+    border: 0;
+    border-bottom: 1px solid var(--home-hairline);
+    background: transparent;
+    text-align: left;
+  }
+
+  @media (max-width: 1100px) {
+    .search-page :global(.explorer .filter-row:first-child) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .search-page :global(.explorer .filter-row:first-child .field.grow),
+    .search-page :global(.explorer .filter-row:first-child .filter-actions) {
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
+
+    .search-page :global(.explorer .filter-row + .filter-row) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .search-page :global(.explorer .filter-row:first-child) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .search-page :global(.explorer .filter-actions .btn.ghost) {
+      transition: none;
+    }
+  }
+</style>

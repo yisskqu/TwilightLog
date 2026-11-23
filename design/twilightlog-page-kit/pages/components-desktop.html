@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>组件库 · 桌面端</title>
+    <style id="theme-vars">
+:root {
+  /* 冷白底色与冷墨色：中性偏蓝的低饱和，保持单一色相 */
+  --twilight-background: #f5f7fa;
+  --twilight-foreground: #14161a;
+  --twilight-card: #fbfcfe;
+  --twilight-card-foreground: #14161a;
+  --twilight-popover: #fbfcfe;
+  --twilight-popover-foreground: #14161a;
+
+  /* 主色：低饱和雾蓝 */
+  --twilight-primary: #3c5a6d;
+  --twilight-primary-foreground: #f5f7fa;
+  --twilight-primary-soft: #e2e9ee;
+  --twilight-photo-saturation: 0.92;
+
+  /* 次级表面与辅助文字 */
+  --twilight-muted: #e9edf2;
+  --twilight-muted-foreground: #626a75;
+
+  /* 发丝线与输入描边 */
+  --twilight-border: #d6dbe2;
+  --twilight-input: #d6dbe2;
+  --twilight-ring: #14161a;
+
+  /* 圆角：克制，仅 2 / 4 / 8 */
+  --twilight-radius-sm: 2px;
+  --twilight-radius-md: 4px;
+  --twilight-radius-lg: 8px;
+
+  /* 字体：拉丁用几何无衬线，中文回落到系统黑体 */
+  --twilight-font-sans: "Inter", "Helvetica Neue", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --twilight-font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+
+  /* 排版节奏 */
+  --twilight-label-size: 14px;
+  --twilight-body-size: 17px;
+  --twilight-title-size: 21px;
+  --twilight-hairline: rgba(20, 22, 26, 0.1);
+}
+
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-background: var(--twilight-background);
+    --color-foreground: var(--twilight-foreground);
+    --color-card: var(--twilight-card);
+    --color-card-foreground: var(--twilight-card-foreground);
+    --color-popover: var(--twilight-popover);
+    --color-popover-foreground: var(--twilight-popover-foreground);
+    --color-primary: var(--twilight-primary);
+    --color-primary-foreground: var(--twilight-primary-foreground);
+    --color-muted: var(--twilight-muted);
+    --color-muted-foreground: var(--twilight-muted-foreground);
+    --color-border: var(--twilight-border);
+    --color-input: var(--twilight-input);
+    --color-ring: var(--twilight-ring);
+    --radius-sm: var(--twilight-radius-sm);
+    --radius-md: var(--twilight-radius-md);
+    --radius-lg: var(--twilight-radius-lg);
+  }
+  @layer base {
+    body { background: var(--twilight-background); color: var(--twilight-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <style id="semantic-token-fallback">
+      .bg-background { background-color: var(--twilight-background); }
+      .text-background { color: var(--twilight-background); }
+      .border-background { border-color: var(--twilight-background); }
+      .ring-background { --tw-ring-color: var(--twilight-background); }
+      .bg-foreground { background-color: var(--twilight-foreground); }
+      .text-foreground { color: var(--twilight-foreground); }
+      .border-foreground { border-color: var(--twilight-foreground); }
+      .ring-foreground { --tw-ring-color: var(--twilight-foreground); }
+      .bg-card { background-color: var(--twilight-card); }
+      .text-card { color: var(--twilight-card); }
+      .border-card { border-color: var(--twilight-card); }
+      .ring-card { --tw-ring-color: var(--twilight-card); }
+      .bg-card-foreground { background-color: var(--twilight-card-foreground); }
+      .text-card-foreground { color: var(--twilight-card-foreground); }
+      .border-card-foreground { border-color: var(--twilight-card-foreground); }
+      .ring-card-foreground { --tw-ring-color: var(--twilight-card-foreground); }
+      .bg-popover { background-color: var(--twilight-popover); }
+      .text-popover { color: var(--twilight-popover); }
+      .border-popover { border-color: var(--twilight-popover); }
+      .ring-popover { --tw-ring-color: var(--twilight-popover); }
+      .bg-popover-foreground { background-color: var(--twilight-popover-foreground); }
+      .text-popover-foreground { color: var(--twilight-popover-foreground); }
+      .border-popover-foreground { border-color: var(--twilight-popover-foreground); }
+      .ring-popover-foreground { --tw-ring-color: var(--twilight-popover-foreground); }
+      .bg-primary { background-color: var(--twilight-primary); }
+      .text-primary { color: var(--twilight-primary); }
+      .border-primary { border-color: var(--twilight-primary); }
+      .ring-primary { --tw-ring-color: var(--twilight-primary); }
+      .bg-primary-foreground { background-color: var(--twilight-primary-foreground); }
+      .text-primary-foreground { color: var(--twilight-primary-foreground); }
+      .border-primary-foreground { border-color: var(--twilight-primary-foreground); }
+      .ring-primary-foreground { --tw-ring-color: var(--twilight-primary-foreground); }
+      .bg-muted { background-color: var(--twilight-muted); }
+      .text-muted { color: var(--twilight-muted); }
+      .border-muted { border-color: var(--twilight-muted); }
+      .ring-muted { --tw-ring-color: var(--twilight-muted); }
+      .bg-muted-foreground { background-color: var(--twilight-muted-foreground); }
+      .text-muted-foreground { color: var(--twilight-muted-foreground); }
+      .border-muted-foreground { border-color: var(--twilight-muted-foreground); }
+      .ring-muted-foreground { --tw-ring-color: var(--twilight-muted-foreground); }
+      .bg-border { background-color: var(--twilight-border); }
+      .text-border { color: var(--twilight-border); }
+      .border-border { border-color: var(--twilight-border); }
+      .ring-border { --tw-ring-color: var(--twilight-border); }
+      .bg-input { background-color: var(--twilight-input); }
+      .text-input { color: var(--twilight-input); }
+      .border-input { border-color: var(--twilight-input); }
+      .ring-input { --tw-ring-color: var(--twilight-input); }
+      .bg-ring { background-color: var(--twilight-ring); }
+      .text-ring { color: var(--twilight-ring); }
+      .border-ring { border-color: var(--twilight-ring); }
+      .ring-ring { --tw-ring-color: var(--twilight-ring); }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+    </style>
+</head>
+<body class="font-sans antialiased">
+    <main>
+      <div class="kit-annotation">
+        <span>TwilightLog · 组件库</span>
+        <span>桌面 1440</span>
+      </div>
+
+      <header class="kit-head">
+        <div>
+          <p class="kit-eyebrow">TwilightLog / Component Kit</p>
+          <h1 class="kit-title">基础组件</h1>
+        </div>
+        <div class="kit-head-side">
+          <p class="kit-desc">冷白外壳保持中性，让彩色影像自己说话；雾蓝只出现在按钮、当前页与焦点等小面积位置，整体仍然清冷。</p>
+          <p class="kit-spec">底色 #f5f7fa · 墨色 #14161a · 雾蓝 #3c5a6d · 影像饱和 92%</p>
+          <ul class="kit-palette" aria-label="配色">
+            <li>
+              <span class="sw sw-paper" aria-hidden="true"></span>
+              <span>冷白</span>
+            </li>
+            <li>
+              <span class="sw sw-mist" aria-hidden="true"></span>
+              <span>浅雾</span>
+            </li>
+            <li>
+              <span class="sw sw-primary" aria-hidden="true"></span>
+              <span>雾蓝</span>
+            </li>
+            <li>
+              <span class="sw sw-ink" aria-hidden="true"></span>
+              <span>墨</span>
+            </li>
+          </ul>
+        </div>
+      </header>
+
+      <nav class="kit-index" aria-label="组件索引">
+        <a href="#c01">01. 按钮</a>
+        <a href="#c02">02. 标签</a>
+        <a href="#c03">03. 文章卡片</a>
+        <a href="#c04">04. 摄影卡片</a>
+        <a href="#c05">05. 分页</a>
+        <a href="#c06">06. 搜索</a>
+        <a href="#c07">07. 表单</a>
+        <a href="#c08">08. 空状态</a>
+        <a href="#c09">09. 导航与提示</a>
+        <a href="#c10">10. 顶部导航</a>
+      </nav>
+
+      <!-- 01 按钮 -->
+      <section class="kit-section" id="c01">
+        <div class="kit-rail">
+          <span class="kit-num">01.</span>
+          <h2>按钮</h2>
+          <p>四种优先级：主按钮反白填充，次按钮只用发丝线，幽灵与文字按钮靠下划线反馈。</p>
+        </div>
+        <div class="kit-stage">
+          <div class="kit-row">
+            <a class="btn btn-primary" href="#">阅读文章</a>
+            <a class="btn btn-secondary" href="#">查看全部</a>
+            <a class="btn btn-ghost" href="#">订阅更新</a>
+            <a class="btn btn-text" href="#">更多<span aria-hidden="true">→</span></a>
+          </div>
+
+          <div class="kit-split">
+            <div>
+              <p class="kit-label"><span class="kit-dot" aria-hidden="true"></span>尺寸</p>
+              <div class="kit-row">
+                <a class="btn btn-primary btn-lg" href="#">大号</a>
+                <a class="btn btn-secondary" href="#">中号</a>
+                <a class="btn btn-secondary btn-sm" href="#">小号</a>
+              </div>
+            </div>
+            <div>
+              <p class="kit-label"><span class="kit-dot" aria-hidden="true"></span>状态</p>
+              <div class="kit-row">
+                <a class="btn btn-primary" href="#">默认</a>
+                <a class="btn btn-primary is-disabled" href="#" aria-disabled="true">禁用</a>
+                <a class="btn btn-secondary has-arrow" href="#">带箭头<span aria-hidden="true">→</span></a>
+              </div>
+            </div>
+          </div>
+
+          <p class="kit-note">高度 52 / 44 / 36；内边距 24；零圆角、零阴影。悬停只改变下划线或底色，不做位移。</p>
+        </div>
+      </section>
+
+      <!-- 02 标签 -->
+      <section class="kit-section" id="c02">
+        <div class="kit-rail">
+          <span class="kit-num">02.</span>
+          <h2>标签与徽章</h2>
+          <p>分类、编号、状态共用同一种矩形胶囊：发丝线描边，5px 圆点标识状态，不使用彩色。</p>
+        </div>
+        <div class="kit-stage">
+          <p class="kit-label"><span class="kit-dot" aria-hidden="true"></span>标签</p>
+          <div class="kit-row">
+            <span class="tag">随笔</span>
+            <span class="tag">摄影</span>
+            <span class="tag tag-solid">精选</span>
+            <span class="tag tag-mono">No. 042</span>
+          </div>
+
+          <p class="kit-label kit-label-gap"><span class="kit-dot" aria-hidden="true"></span>状态</p>
+          <div class="kit-row">
+            <span class="tag tag-status"><span class="tag-dot tag-dot-live" aria-hidden="true"></span>连载中</span>
+            <span class="tag tag-status"><span class="tag-dot" aria-hidden="true"></span>已完结</span>
+            <span class="tag tag-count">共 42 篇</span>
+          </div>
+
+          <p class="kit-note">标签高度 28，字号 13；编号使用等宽数字；状态点跟随文字颜色，不引入第二种色相。</p>
+        </div>
+      </section>
+
+      <!-- 03 文章卡片 -->
+      <section class="kit-section" id="c03">
+        <div class="kit-rail">
+          <span class="kit-num">03.</span>
+          <h2>文章卡片</h2>
+          <p>一主两次：主卡承载封面与摘要，次卡为紧凑列表项。卡片本身不加阴影，只用发丝线分格。</p>
+        </div>
+        <div class="kit-stage">
+          <div class="card-grid">
+            <article class="post-card">
+              <a class="post-cover" href="#">
+                <img src="../assets/photo-horizon.jpg" alt="海面黄昏" loading="lazy" decoding="async">
+                <span class="post-cover-no">01</span>
+                <span class="post-cover-tag">封面</span>
+              </a>
+              <div class="post-body">
+                <div class="post-meta">
+                  <span class="tag">随笔</span>
+                  <span>2026.11.18</span>
+                </div>
+                <h3 class="post-title"><a href="#">在黄昏之前，把一天慢下来</a></h3>
+                <p class="post-excerpt">关于光线的记录，以及为什么我仍然愿意用文字保存那些没有拍下来的瞬间。</p>
+                <div class="post-foot">
+                  <span>阅读 8 分钟</span>
+                  <a class="post-more" href="#">阅读全文<span aria-hidden="true">→</span></a>
+                </div>
+              </div>
+            </article>
+
+            <div class="post-stack">
+              <article class="post-row">
+                <a class="post-thumb" href="#">
+                  <img src="../assets/photo-concrete.jpg" alt="混凝土光影" loading="lazy" decoding="async">
+                </a>
+                <div class="post-row-body">
+                  <div class="post-meta">
+                    <span>摄影</span>
+                    <span>2026.11.12</span>
+                  </div>
+                  <h3 class="post-row-title"><a href="#">一堵墙的三种光</a></h3>
+                  <p class="post-row-excerpt">午后两点到四点，同一面墙如何改变整个空间。</p>
+                </div>
+              </article>
+
+              <article class="post-row">
+                <a class="post-thumb" href="#">
+                  <img src="../assets/photo-still.jpg" alt="窗边静物" loading="lazy" decoding="async">
+                </a>
+                <div class="post-row-body">
+                  <div class="post-meta">
+                    <span>日常</span>
+                    <span>2026.11.05</span>
+                  </div>
+                  <h3 class="post-row-title"><a href="#">一杯水的静物练习</a></h3>
+                  <p class="post-row-excerpt">把相机放低，让影子成为画面里更长的那一部分。</p>
+                </div>
+              </article>
+
+              <a class="post-all" href="#">全部文章<span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+
+          <p class="kit-note">主卡封面 16:9，次卡缩略图 88×88；标题最多两行，摘要最多两行；悬停时标题出现下划线。</p>
+        </div>
+      </section>
+
+      <!-- 04 摄影卡片 -->
+      <section class="kit-section" id="c04">
+        <div class="kit-rail">
+          <span class="kit-num">04.</span>
+          <h2>摄影卡片</h2>
+          <p>方形画幅、1px 细框，图注放在画面外。彩色影像不转黑白，第四格用暖色样张验证兼容性。</p>
+        </div>
+        <div class="kit-stage">
+          <div class="photo-grid">
+            <figure class="photo-card">
+              <a class="photo-frame" href="#">
+                <img src="../assets/photo-horizon.jpg" alt="海面黄昏" loading="lazy" decoding="async">
+                <span class="photo-no">01</span>
+              </a>
+              <figcaption class="photo-cap">
+                <span>海平线</span>
+                <span class="photo-date">2026.10</span>
+              </figcaption>
+            </figure>
+
+            <figure class="photo-card">
+              <a class="photo-frame" href="#">
+                <img src="../assets/photo-concrete.jpg" alt="混凝土光影" loading="lazy" decoding="async">
+                <span class="photo-no">02</span>
+              </a>
+              <figcaption class="photo-cap">
+                <span>斜光</span>
+                <span class="photo-date">2026.09</span>
+              </figcaption>
+            </figure>
+
+            <figure class="photo-card">
+              <a class="photo-frame" href="#">
+                <img src="../assets/photo-still.jpg" alt="窗边静物" loading="lazy" decoding="async">
+                <span class="photo-no">03</span>
+              </a>
+              <figcaption class="photo-cap">
+                <span>静物</span>
+                <span class="photo-date">2026.09</span>
+              </figcaption>
+            </figure>
+
+            <figure class="photo-card">
+              <a class="photo-frame" href="#">
+                <img src="../assets/photo-warm.jpg" alt="暖光下的木椅" loading="lazy" decoding="async">
+                <span class="photo-no">04</span>
+              </a>
+              <figcaption class="photo-cap">
+                <span>暖光</span>
+                <span class="photo-date">2026.08</span>
+              </figcaption>
+            </figure>
+          </div>
+
+          <p class="kit-note photo-note">
+            <span>彩色影像只降饱和、不改色相；冷白底与雾蓝不会与暖色画面冲突。</span>
+            <a class="photo-all" href="#">全部摄影作品<span aria-hidden="true">→</span></a>
+          </p>
+        </div>
+      </section>
+
+      <!-- 05 分页 -->
+      <section class="kit-section" id="c05">
+        <div class="kit-rail">
+          <span class="kit-num">05.</span>
+          <h2>分页</h2>
+          <p>方形单元格拼成一条，当前页反白。文字按钮与数字按钮同高，靠边线收口。</p>
+        </div>
+        <div class="kit-stage">
+          <div class="pager-wrap">
+            <nav class="pager" aria-label="分页">
+              <a class="pg-arrow is-off" href="#" aria-disabled="true"><span aria-hidden="true">←</span>上一页</a>
+              <a class="pg-num is-current" href="#" aria-current="page">1</a>
+              <a class="pg-num" href="#">2</a>
+              <a class="pg-num" href="#">3</a>
+              <span class="pg-gap">…</span>
+              <a class="pg-num" href="#">8</a>
+              <a class="pg-arrow" href="#">下一页<span aria-hidden="true">→</span></a>
+            </nav>
+            <p class="pager-info">共 42 篇 · 第 1 / 8 页</p>
+          </div>
+
+          <p class="kit-note">单元格 44×44；当前页填充墨色；不可用状态仅降低对比度，不改变尺寸。</p>
+        </div>
+      </section>
+
+      <!-- 06 搜索 -->
+      <section class="kit-section" id="c06">
+        <div class="kit-rail">
+          <span class="kit-num">06.</span>
+          <h2>搜索</h2>
+          <p>一个主搜索框、一个工具栏紧凑版本。描边从发丝线过渡到墨色表示聚焦，无圆角。</p>
+        </div>
+        <div class="kit-stage">
+          <form class="search" onsubmit="return false">
+            <span class="search-icon" aria-hidden="true" data-lucide="search"></span>
+            <input class="search-input" type="search" placeholder="搜索文章、标签或照片" aria-label="搜索">
+            <button class="search-btn" type="submit">搜索</button>
+          </form>
+
+          <p class="kit-label kit-label-gap"><span class="kit-dot" aria-hidden="true"></span>已输入 / 聚焦</p>
+          <form class="search" onsubmit="return false">
+            <span class="search-icon" aria-hidden="true" data-lucide="search"></span>
+            <input class="search-input" type="search" value="黄昏" aria-label="搜索">
+            <button class="search-clear" type="button" aria-label="清空"><span aria-hidden="true" data-lucide="x"></span></button>
+          </form>
+
+          <p class="kit-label kit-label-gap"><span class="kit-dot" aria-hidden="true"></span>工具栏紧凑版</p>
+          <div class="toolbar">
+            <span class="toolbar-title">文章归档</span>
+            <form class="search search-sm" onsubmit="return false">
+              <span class="search-icon" aria-hidden="true" data-lucide="search"></span>
+              <input class="search-input" type="search" placeholder="筛选" aria-label="筛选">
+              <kbd class="kbd">⌘K</kbd>
+            </form>
+          </div>
+
+          <p class="kit-note">主搜索高 56、紧凑版高 40；聚焦态描边加深到墨色，不出现外发光。</p>
+        </div>
+      </section>
+
+      <!-- 07 表单 -->
+      <section class="kit-section" id="c07">
+        <div class="kit-rail">
+          <span class="kit-num">07.</span>
+          <h2>表单</h2>
+          <p>输入框只保留底边线，标签前带 5px 圆点。错误态用文字说明，而不是换色。</p>
+        </div>
+        <div class="kit-stage">
+          <form class="form-grid" onsubmit="return false">
+            <div class="field">
+              <label class="field-label" for="f-name"><span class="kit-dot" aria-hidden="true"></span>称呼</label>
+              <input class="field-input" id="f-name" type="text" placeholder="如何称呼你">
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="f-mail"><span class="kit-dot" aria-hidden="true"></span>邮箱</label>
+              <input class="field-input" id="f-mail" type="email" value="hello@twilightlog.com">
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="f-topic"><span class="kit-dot" aria-hidden="true"></span>主题</label>
+              <div class="field-select">
+                <select class="field-input" id="f-topic">
+                  <option>合作邀约</option>
+                  <option>内容纠错</option>
+                  <option>其他</option>
+                </select>
+                <span class="field-caret" aria-hidden="true" data-lucide="chevron-down"></span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="f-bad"><span class="kit-dot" aria-hidden="true"></span>错误态</label>
+              <input class="field-input has-error" id="f-bad" type="email" value="hello@" aria-invalid="true" aria-describedby="f-bad-help">
+              <p class="field-help" id="f-bad-help">请输入完整的邮箱地址</p>
+            </div>
+
+            <div class="field field-wide">
+              <label class="field-label" for="f-msg"><span class="kit-dot" aria-hidden="true"></span>留言</label>
+              <textarea class="field-input field-textarea" id="f-msg" rows="3" placeholder="想说的话"></textarea>
+            </div>
+
+            <div class="field field-wide field-actions">
+              <button class="btn btn-primary" type="submit">发送</button>
+              <span class="field-help">通常会在两个工作日内回复。</span>
+            </div>
+          </form>
+
+          <p class="kit-note">输入框高 48，底边线 1px；聚焦时底边线变墨色；错误提示使用 12px 次级文字，不叠加红色。</p>
+        </div>
+      </section>
+
+      <!-- 08 空状态 -->
+      <section class="kit-section" id="c08">
+        <div class="kit-rail">
+          <span class="kit-num">08.</span>
+          <h2>空状态</h2>
+          <p>没有插图，用大字编号与一句说明占位，最后给出唯一动作。</p>
+        </div>
+        <div class="kit-stage">
+          <div class="empty">
+            <span class="empty-no">00</span>
+            <h3 class="empty-title">这里还没有内容</h3>
+            <p class="empty-desc">试换一个关键词，或回到文章列表继续浏览。</p>
+            <a class="btn btn-secondary" href="#">返回文章列表</a>
+          </div>
+
+          <p class="kit-note">上下留白 72；编号 64px，仅作图形使用；动作按钮只保留一个，避免分叉。</p>
+        </div>
+      </section>
+
+      <!-- 09 导航与提示 -->
+      <section class="kit-section" id="c09">
+        <div class="kit-rail">
+          <span class="kit-num">09.</span>
+          <h2>导航与提示</h2>
+          <p>面包屑、提示条与引用块。三者都用发丝线或左边线定位，不借助底色色块。</p>
+        </div>
+        <div class="kit-stage">
+          <p class="kit-label"><span class="kit-dot" aria-hidden="true"></span>面包屑</p>
+          <nav class="crumbs" aria-label="面包屑">
+            <a href="#">首页</a>
+            <span aria-hidden="true">/</span>
+            <a href="#">文章</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">在黄昏之前</span>
+          </nav>
+
+          <p class="kit-label kit-label-gap"><span class="kit-dot" aria-hidden="true"></span>提示条</p>
+          <div class="notice">
+            <span class="notice-icon" aria-hidden="true" data-lucide="info"></span>
+            <div>
+              <p class="notice-title">站点已切换到冷白主题</p>
+              <p class="notice-desc">旧版暖纸色仍保留在主题切换中，可在设置里改回。</p>
+            </div>
+            <a class="notice-action" href="#">了解<span aria-hidden="true">→</span></a>
+          </div>
+
+          <p class="kit-label kit-label-gap"><span class="kit-dot" aria-hidden="true"></span>引用</p>
+          <blockquote class="quote">
+            <p>光线落下来的时候，画面其实已经完成了大半。</p>
+            <cite>— 摄影笔记，2026</cite>
+          </blockquote>
+
+          <p class="kit-note">提示条左侧图标 20px，配一条 1px 竖线；引用块左边线 2px，正文 21px。</p>
+        </div>
+      </section>
+
+      <!-- 10 顶部导航 -->
+      <section class="kit-section" id="c10">
+        <div class="kit-rail">
+          <span class="kit-num">10.</span>
+          <h2>顶部导航</h2>
+          <p>纯白底、发丝线分界。左上角放字标，右侧四个入口用「小字标签 + 标题 + 箭头」两行排布。</p>
+        </div>
+        <div class="kit-stage">
+          <div class="nav-demo">
+            <header class="nav-bar">
+              <div class="nav-bar-left">
+                <a class="nav-bar-logo" href="/" aria-label="TwilightLog 首页">
+                  <img src="../assets/logo-hikkitai.svg" alt="TwilightLog">
+                </a>
+              </div>
+
+              <nav class="nav-bar-nav" aria-label="主导航">
+                <a class="nav-bar-item" href="/articles">
+                  <span class="nav-bar-label">Articles</span>
+                  <span class="nav-bar-bottom">
+                    <span class="nav-bar-title">
+                      <span>文章</span>
+                      <span aria-hidden="true">文章</span>
+                    </span>
+                    <span class="nav-bar-icon" aria-hidden="true">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 13 13">
+                        <path stroke="currentColor" stroke-width="1.5" d="m5.677 1 5.657 5.657m0 0-5.657 5.657m5.657-5.657H.02"/>
+                      </svg>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 13 13">
+                        <path stroke="currentColor" stroke-width="1.5" d="m5.677 1 5.657 5.657m0 0-5.657 5.657m5.657-5.657H.02"/>
+                      </svg>
+                    </span>
+                  </span>
+                </a>
+
+                <a class="nav-bar-item" href="/photos">
+                  <span class="nav-bar-label">Photography</span>
+                  <span class="nav-bar-bottom">
+                    <span class="nav-bar-title">
+                      <span>摄影</span>
+                      <span aria-hidden="true">摄影</span>
+                    </span>
+                    <span class="nav-bar-icon" aria-hidden="true">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 13 13">
+                        <path stroke="currentColor" stroke-width="1.5" d="m5.677 1 5.657 5.657m0 0-5.657 5.657m5.657-5.657H.02"/>
+                      </svg>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 13 13">
+                        <path stroke="currentColor" stroke-width="1.5" d="m5.677 1 5.657 5.657m0 0-5.657 5.657m5.657-5.657H.02"/>
+                      </svg>
+                    </span>
+                  </span>
+                </a>
+
+                <a class="nav-bar-item" href="/search">
+                  <span class="nav-bar-label">Search</span>
+                  <span class="nav-bar-bottom">
+                    <span class="nav-bar-title">
+                      <span>搜索</span>
+                      <span aria-hidden="true">搜索</span>
+                    </span>
+                    <span class="nav-bar-icon" aria-hidden="true">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 13 13">
+                        <path stroke="currentColor" stroke-width="1.5" d="m5.677 1 5.657 5.657m0 0-5.657 5.657m5.657-5.657H.02"/>
+                      </svg>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 13 13">
+                        <path stroke="currentColor" stroke-width="1.5" d="m5.677 1 5.657 5.657m0 0-5.657 5.657m5.657-5.657H.02"/>
+                      </svg>
+                    </span>
+                  </span>
+                </a>
+
+                <a class="nav-bar-item" href="/about">
+                  <span class="nav-bar-label">About</span>
+                  <span class="nav-bar-bottom">
+                    <span class="nav-bar-title">
+                      <span>关于</span>
+                      <span aria-hidden="true">关于</span>
+                    </span>
+                    <span class="nav-bar-icon" aria-hidden="true">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 13 13">
+                        <path stroke="currentColor" stroke-width="1.5" d="m5.677 1 5.657 5.657m0 0-5.657 5.657m5.657-5.657H.02"/>
+                      </svg>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 13 13">
+                        <path stroke="currentColor" stroke-width="1.5" d="m5.677 1 5.657 5.657m0 0-5.657 5.657m5.657-5.657H.02"/>
+                      </svg>
+                    </span>
+                  </span>
+                </a>
+              </nav>
+            </header>
+          </div>
+          <p class="kit-note">栏高 84；字标宽 108；导航项最小宽度 171.56、内边距 18.75；悬停时标题上翻、箭头左进右出。</p>
+        </div>
+      </section>
+
+      <footer class="kit-foot">
+        <span>TwilightLog · Component Kit</span>
+        <span>01 — 10</span>
+      </footer>
+    </main>
+
+    <style id="critical-layout">
+      *, *::before, *::after { box-sizing: border-box; }
+
+      :root {
+        --kk-ink: var(--twilight-foreground);
+        --kk-muted: var(--twilight-muted-foreground);
+        --kk-faint: color-mix(in srgb, var(--twilight-foreground) 42%, transparent);
+        --kk-line: var(--twilight-hairline);
+        --kk-line-strong: color-mix(in srgb, var(--twilight-foreground) 30%, transparent);
+        --kk-surface: var(--twilight-card);
+        --kk-soft: color-mix(in srgb, var(--twilight-foreground) 4%, transparent);
+        --kk-primary: var(--twilight-primary);
+        --kk-primary-soft: var(--twilight-primary-soft);
+      }
+
+      body {
+        margin: 0;
+        overflow-x: hidden;
+        font-family: var(--twilight-font-sans);
+        background: var(--twilight-background);
+        color: var(--twilight-foreground);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      a { color: inherit; text-decoration: none; }
+      img { display: block; max-width: 100%; }
+
+      ::selection {
+        background: var(--kk-primary-soft);
+        color: var(--kk-ink);
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--kk-primary);
+        outline-offset: 3px;
+      }
+
+      .kit-annotation {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        height: 56px;
+        padding: 0 24px;
+        border-bottom: 1px solid var(--kk-line);
+        font-size: 13px;
+        line-height: 1;
+        color: var(--kk-faint);
+      }
+
+      /* ── 页头 ── */
+      .kit-head {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+        gap: 48px;
+        align-items: end;
+        padding: 72px 48px 56px;
+        border-bottom: 1px solid var(--kk-line);
+      }
+
+      .kit-eyebrow {
+        margin: 0 0 20px;
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--kk-faint);
+      }
+
+      .kit-title {
+        margin: 0;
+        font-size: clamp(40px, 4.6vw, 64px);
+        font-weight: 500;
+        line-height: 1.04;
+        letter-spacing: -0.03em;
+      }
+
+      .kit-desc {
+        margin: 0;
+        font-size: 16px;
+        line-height: 1.75;
+        color: var(--kk-muted);
+      }
+
+      .kit-spec {
+        margin: 20px 0 0;
+        padding-top: 16px;
+        border-top: 1px solid var(--kk-line);
+        font-family: var(--twilight-font-mono);
+        font-size: 12px;
+        letter-spacing: 0.02em;
+        color: var(--kk-faint);
+      }
+
+      .kit-palette {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1px;
+        margin: 18px 0 0;
+        padding: 1px;
+        list-style: none;
+        background: var(--kk-line);
+        border: 1px solid var(--kk-line);
+      }
+
+      .kit-palette li {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 8px;
+        background: var(--twilight-background);
+        font-size: 11px;
+        line-height: 1.2;
+        color: var(--kk-faint);
+      }
+
+      .sw {
+        display: block;
+        height: 30px;
+        border: 1px solid var(--kk-line);
+      }
+
+      .sw-paper { background: var(--twilight-background); }
+      .sw-mist { background: var(--twilight-primary-soft); }
+      .sw-primary { background: var(--twilight-primary); }
+      .sw-ink { background: var(--twilight-foreground); }
+
+      /* ── 索引 ── */
+      .kit-index {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 28px;
+        padding: 18px 48px;
+        border-bottom: 1px solid var(--kk-line);
+      }
+
+      .kit-index a {
+        font-size: 13px;
+        line-height: 1.6;
+        color: var(--kk-muted);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-decoration-color: transparent;
+        text-underline-offset: 4px;
+        transition: color 200ms ease, text-decoration-color 200ms ease;
+      }
+
+      .kit-index a:hover,
+      .kit-index a:focus-visible {
+        color: var(--kk-primary);
+        text-decoration-color: currentColor;
+      }
+
+      /* ── 分节骨架 ── */
+      .kit-section {
+        display: grid;
+        grid-template-columns: 300px minmax(0, 1fr);
+        border-bottom: 1px solid var(--kk-line);
+      }
+
+      .kit-rail {
+        padding: 40px 32px 48px 48px;
+        border-right: 1px solid var(--kk-line);
+      }
+
+      .kit-num {
+        display: block;
+        font-size: 13px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        color: var(--kk-faint);
+      }
+
+      .kit-rail h2 {
+        margin: 10px 0 14px;
+        font-size: 21px;
+        font-weight: 500;
+        line-height: 1.25;
+        letter-spacing: -0.01em;
+      }
+
+      .kit-rail p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.8;
+        color: var(--kk-muted);
+        word-break: keep-all;
+      }
+
+      .kit-stage {
+        padding: 40px 48px 48px;
+        min-width: 0;
+      }
+
+      .kit-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .kit-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 16px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--kk-faint);
+      }
+
+      .kit-label-gap { margin-top: 32px; }
+
+      .kit-dot {
+        flex: none;
+        width: 5px;
+        height: 5px;
+        border-radius: 999px;
+        background: currentColor;
+      }
+
+      .kit-note {
+        margin: 32px 0 0;
+        padding-top: 16px;
+        border-top: 1px solid var(--kk-line);
+        font-size: 12px;
+        line-height: 1.8;
+        color: var(--kk-faint);
+        word-break: keep-all;
+      }
+
+      .kit-split {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 32px;
+        margin-top: 36px;
+      }
+
+      /* ── 按钮 ── */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        height: 44px;
+        padding: 0 24px;
+        border: 1px solid transparent;
+        border-radius: 0;
+        font-size: 15px;
+        font-weight: 500;
+        line-height: 1;
+        white-space: nowrap;
+        transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+      }
+
+      .btn-primary {
+        background: var(--kk-primary);
+        color: var(--twilight-primary-foreground);
+      }
+
+      .btn-primary:hover,
+      .btn-primary:focus-visible {
+        background: color-mix(in srgb, var(--kk-primary) 82%, var(--kk-ink));
+      }
+
+      .btn-secondary {
+        border-color: var(--kk-line-strong);
+        color: var(--kk-ink);
+      }
+
+      .btn-secondary:hover,
+      .btn-secondary:focus-visible {
+        border-color: var(--kk-ink);
+      }
+
+      .btn-ghost {
+        padding-inline: 4px;
+        color: var(--kk-ink);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-decoration-color: transparent;
+        text-underline-offset: 6px;
+      }
+
+      .btn-ghost:hover,
+      .btn-ghost:focus-visible {
+        text-decoration-color: currentColor;
+      }
+
+      .btn-text {
+        padding-inline: 0;
+        gap: 8px;
+        color: var(--kk-ink);
+      }
+
+      .btn-text span {
+        transition: transform 200ms ease;
+      }
+
+      .btn-text:hover span,
+      .btn-text:focus-visible span {
+        transform: translateX(4px);
+      }
+
+      .btn-lg {
+        height: 52px;
+        padding-inline: 30px;
+        font-size: 17px;
+      }
+
+      .btn-sm {
+        height: 36px;
+        padding-inline: 18px;
+        font-size: 14px;
+      }
+
+      .btn.is-disabled {
+        background: color-mix(in srgb, var(--twilight-foreground) 24%, transparent);
+        color: var(--twilight-background);
+        pointer-events: none;
+      }
+
+      /* ── 标签 ── */
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 28px;
+        padding: 0 12px;
+        border: 1px solid var(--kk-line-strong);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      .tag-solid {
+        background: var(--kk-primary);
+        border-color: var(--kk-primary);
+        color: var(--twilight-primary-foreground);
+      }
+
+      .tag-mono {
+        font-family: var(--twilight-font-mono);
+        font-size: 12px;
+        letter-spacing: 0.02em;
+      }
+
+      .tag-count {
+        border-color: var(--kk-line);
+        color: var(--kk-muted);
+      }
+
+      .tag-dot {
+        flex: none;
+        width: 5px;
+        height: 5px;
+        border-radius: 999px;
+        border: 1px solid currentColor;
+      }
+
+      .tag-dot-live {
+        background: var(--kk-primary);
+        border-color: var(--kk-primary);
+      }
+
+      /* ── 文章卡片 ── */
+      .card-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+        gap: 24px;
+      }
+
+      .post-card {
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--kk-line);
+        background: var(--kk-surface);
+      }
+
+      .post-cover {
+        position: relative;
+        display: block;
+        aspect-ratio: 16 / 10;
+        overflow: hidden;
+        border-bottom: 1px solid var(--kk-line);
+        background: var(--kk-soft);
+      }
+
+      .post-cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: saturate(var(--twilight-photo-saturation)) contrast(1.02);
+        transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .post-card:hover .post-cover img {
+        transform: scale(1.03);
+      }
+
+      .post-cover-no {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        padding: 5px 9px;
+        background: var(--twilight-background);
+        font-size: 12px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+      }
+
+      .post-cover-tag {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        padding: 4px 8px;
+        background: var(--twilight-background);
+        font-size: 11px;
+        line-height: 1.2;
+        color: var(--kk-faint);
+      }
+
+      .post-body {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        flex: 1;
+        padding: 24px 24px 22px;
+      }
+
+      .post-meta {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 12px;
+        line-height: 1;
+        color: var(--kk-faint);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .post-meta .tag {
+        height: 24px;
+        padding: 0 8px;
+        font-size: 12px;
+      }
+
+      .post-title {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 500;
+        line-height: 1.35;
+        letter-spacing: -0.01em;
+        text-wrap: balance;
+      }
+
+      .post-title a {
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-decoration-color: transparent;
+        text-underline-offset: 5px;
+        transition: text-decoration-color 200ms ease;
+      }
+
+      .post-title a:hover,
+      .post-title a:focus-visible {
+        text-decoration-color: currentColor;
+      }
+
+      .post-excerpt {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.75;
+        color: var(--kk-muted);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .post-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-top: auto;
+        padding-top: 18px;
+        border-top: 1px solid var(--kk-line);
+        font-size: 12px;
+        color: var(--kk-faint);
+      }
+
+      .post-more {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--kk-ink);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-decoration-color: transparent;
+        text-underline-offset: 4px;
+        transition: text-decoration-color 200ms ease;
+      }
+
+      .post-more:hover,
+      .post-more:focus-visible {
+        text-decoration-color: currentColor;
+      }
+
+      .post-stack {
+        display: flex;
+        flex-direction: column;
+        border-top: 1px solid var(--kk-line);
+      }
+
+      .post-row {
+        display: grid;
+        grid-template-columns: 88px minmax(0, 1fr);
+        gap: 16px;
+        padding: 16px 0;
+        border-bottom: 1px solid var(--kk-line);
+      }
+
+      .post-thumb {
+        display: block;
+        width: 88px;
+        height: 88px;
+        overflow: hidden;
+        border: 1px solid var(--kk-line);
+        background: var(--kk-soft);
+      }
+
+      .post-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: saturate(var(--twilight-photo-saturation)) contrast(1.02);
+        transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .post-row:hover .post-thumb img {
+        transform: scale(1.05);
+      }
+
+      .post-row-body {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .post-row-title {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 500;
+        line-height: 1.45;
+      }
+
+      .post-row-title a {
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-decoration-color: transparent;
+        text-underline-offset: 4px;
+        transition: text-decoration-color 200ms ease;
+      }
+
+      .post-row-title a:hover,
+      .post-row-title a:focus-visible {
+        text-decoration-color: currentColor;
+      }
+
+      .post-row-excerpt {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.6;
+        color: var(--kk-muted);
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .post-all {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 18px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--kk-ink);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-decoration-color: transparent;
+        text-underline-offset: 4px;
+        transition: text-decoration-color 200ms ease;
+      }
+
+      .post-all:hover,
+      .post-all:focus-visible {
+        text-decoration-color: currentColor;
+      }
+
+      /* ── 摄影卡片 ── */
+      .photo-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1px;
+        background: var(--kk-line);
+        border: 1px solid var(--kk-line);
+      }
+
+      .photo-card {
+        margin: 0;
+        padding: 0;
+        background: var(--twilight-background);
+      }
+
+      .photo-frame {
+        position: relative;
+        display: block;
+        aspect-ratio: 1;
+        overflow: hidden;
+        background: var(--kk-soft);
+      }
+
+      .photo-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: saturate(var(--twilight-photo-saturation)) contrast(1.02);
+        transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .photo-card:hover .photo-frame img {
+        transform: scale(1.04);
+      }
+
+      .photo-no {
+        position: absolute;
+        right: 8px;
+        bottom: 8px;
+        padding: 3px 7px;
+        background: var(--twilight-background);
+        font-size: 11px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+      }
+
+      .photo-cap {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 14px 14px;
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.4;
+      }
+
+      .photo-date {
+        font-size: 12px;
+        color: var(--kk-faint);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .photo-note {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 24px;
+      }
+
+      .photo-all {
+        flex: none;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--kk-ink);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-decoration-color: transparent;
+        text-underline-offset: 4px;
+        transition: color 200ms ease, text-decoration-color 200ms ease;
+      }
+
+      .photo-all:hover,
+      .photo-all:focus-visible {
+        color: var(--kk-primary);
+        text-decoration-color: currentColor;
+      }
+
+      /* ── 分页 ── */
+      .pager-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
+
+      .pager {
+        display: inline-flex;
+        align-items: stretch;
+        border: 1px solid var(--kk-line-strong);
+      }
+
+      .pager > * {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-width: 44px;
+        height: 44px;
+        padding: 0 14px;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        border-right: 1px solid var(--kk-line);
+        transition: background-color 200ms ease, color 200ms ease;
+      }
+
+      .pager > *:last-child {
+        border-right: 0;
+      }
+
+      .pg-arrow {
+        font-size: 13px;
+      }
+
+      .pg-arrow:hover {
+        background: var(--kk-soft);
+      }
+
+      .pg-arrow.is-off {
+        color: var(--kk-faint);
+        pointer-events: none;
+      }
+
+      .pg-num:hover {
+        background: var(--kk-soft);
+      }
+
+      .pg-num.is-current {
+        background: var(--kk-primary);
+        color: var(--twilight-primary-foreground);
+      }
+
+      .pg-gap {
+        color: var(--kk-faint);
+        pointer-events: none;
+      }
+
+      .pager-info {
+        margin: 0;
+        font-size: 12px;
+        color: var(--kk-faint);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* ── 搜索 ── */
+      .search {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        max-width: 620px;
+        height: 56px;
+        padding-left: 18px;
+        border: 1px solid var(--kk-ink);
+        background: var(--kk-surface);
+      }
+
+      .search-icon {
+        flex: none;
+        display: inline-flex;
+        width: 18px;
+        height: 18px;
+        color: var(--kk-faint);
+      }
+
+      .search-icon svg {
+        width: 18px;
+        height: 18px;
+        stroke-width: 1.5;
+      }
+
+      .search-input {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        font-family: inherit;
+        font-size: 16px;
+        color: var(--kk-ink);
+        outline: none;
+      }
+
+      .search-input::placeholder {
+        color: var(--kk-faint);
+      }
+
+      .search-btn {
+        flex: none;
+        height: 100%;
+        padding: 0 26px;
+        border: 0;
+        background: var(--kk-primary);
+        color: var(--twilight-primary-foreground);
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 200ms ease;
+      }
+
+      .search-btn:hover {
+        background: color-mix(in srgb, var(--kk-primary) 82%, var(--kk-ink));
+      }
+
+      .search-clear {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 100%;
+        border: 0;
+        background: transparent;
+        color: var(--kk-faint);
+        cursor: pointer;
+      }
+
+      .search-clear svg {
+        width: 16px;
+        height: 16px;
+        stroke-width: 1.5;
+      }
+
+      .toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        max-width: 620px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--kk-line);
+      }
+
+      .toolbar-title {
+        font-size: 15px;
+        font-weight: 500;
+      }
+
+      .search-sm {
+        width: 280px;
+        height: 40px;
+        gap: 8px;
+        padding-left: 12px;
+        border-color: var(--kk-line);
+      }
+
+      .search-sm .search-input {
+        font-size: 14px;
+      }
+
+      .kbd {
+        flex: none;
+        margin-right: 10px;
+        padding: 2px 6px;
+        border: 1px solid var(--kk-line);
+        font-family: var(--twilight-font-mono);
+        font-size: 11px;
+        color: var(--kk-faint);
+        line-height: 1.4;
+      }
+
+      /* ── 表单 ── */
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 28px 32px;
+        max-width: 760px;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .field-wide {
+        grid-column: 1 / -1;
+      }
+
+      .field-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--kk-faint);
+      }
+
+      .field-input {
+        width: 100%;
+        height: 48px;
+        padding: 0 0 10px;
+        border: 0;
+        border-bottom: 1px solid var(--kk-border);
+        background: transparent;
+        font-family: inherit;
+        font-size: 16px;
+        color: var(--kk-ink);
+        outline: none;
+        appearance: none;
+        transition: border-color 200ms ease;
+      }
+
+      .field-input::placeholder {
+        color: var(--kk-faint);
+      }
+
+      .field-input:focus {
+        border-bottom-color: var(--kk-ink);
+      }
+
+      .field-input.has-error {
+        border-bottom-color: var(--kk-ink);
+      }
+
+      .field-textarea {
+        height: auto;
+        padding-top: 6px;
+        line-height: 1.7;
+        resize: vertical;
+      }
+
+      .field-select {
+        position: relative;
+      }
+
+      .field-select select {
+        padding-right: 28px;
+        cursor: pointer;
+      }
+
+      .field-caret {
+        position: absolute;
+        right: 0;
+        bottom: 14px;
+        width: 16px;
+        height: 16px;
+        color: var(--kk-faint);
+        pointer-events: none;
+      }
+
+      .field-caret svg {
+        width: 16px;
+        height: 16px;
+        stroke-width: 1.5;
+      }
+
+      .field-help {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.6;
+        color: var(--kk-muted);
+      }
+
+      .field-actions {
+        flex-direction: row;
+        align-items: center;
+        gap: 18px;
+        padding-top: 4px;
+      }
+
+      /* ── 空状态 ── */
+      .empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        padding: 72px 24px;
+        border: 1px solid var(--kk-line);
+        background: var(--kk-surface);
+        text-align: center;
+      }
+
+      .empty-no {
+        font-size: 64px;
+        font-weight: 500;
+        line-height: 1;
+        letter-spacing: -0.04em;
+        color: color-mix(in srgb, var(--twilight-foreground) 14%, transparent);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .empty-title {
+        margin: 8px 0 0;
+        font-size: 21px;
+        font-weight: 500;
+        line-height: 1.3;
+      }
+
+      .empty-desc {
+        margin: 0 0 14px;
+        font-size: 14px;
+        line-height: 1.7;
+        color: var(--kk-muted);
+      }
+
+      /* ── 面包屑 / 提示 / 引用 ── */
+      .crumbs {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        line-height: 1.6;
+        color: var(--kk-faint);
+      }
+
+      .crumbs a {
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-decoration-color: transparent;
+        text-underline-offset: 4px;
+        transition: color 200ms ease, text-decoration-color 200ms ease;
+      }
+
+      .crumbs a:hover,
+      .crumbs a:focus-visible {
+        color: var(--kk-primary);
+        text-decoration-color: currentColor;
+      }
+
+      .crumbs span[aria-current="page"] {
+        color: var(--kk-ink);
+      }
+
+      .notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        max-width: 760px;
+        padding: 20px 22px;
+        border: 1px solid var(--kk-line);
+        background: var(--kk-surface);
+      }
+
+      .notice-icon {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        margin-top: 2px;
+        color: var(--kk-primary);
+      }
+
+      .notice-icon svg {
+        width: 18px;
+        height: 18px;
+        stroke-width: 1.5;
+      }
+
+      .notice > div {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .notice-title {
+        margin: 0 0 6px;
+        font-size: 15px;
+        font-weight: 500;
+        line-height: 1.4;
+      }
+
+      .notice-desc {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.7;
+        color: var(--kk-muted);
+      }
+
+      .notice-action {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 500;
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-decoration-color: transparent;
+        text-underline-offset: 4px;
+        transition: text-decoration-color 200ms ease;
+      }
+
+      .notice-action:hover,
+      .notice-action:focus-visible {
+        text-decoration-color: currentColor;
+      }
+
+      .quote {
+        margin: 0;
+        max-width: 760px;
+        padding: 4px 0 4px 22px;
+        border-left: 2px solid var(--kk-primary);
+      }
+
+      .quote p {
+        margin: 0 0 12px;
+        font-size: 21px;
+        font-weight: 500;
+        line-height: 1.6;
+        letter-spacing: -0.01em;
+      }
+
+      .quote cite {
+        font-style: normal;
+        font-size: 13px;
+        color: var(--kk-faint);
+      }
+
+      .kit-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 28px 48px;
+        font-size: 12px;
+        color: var(--kk-faint);
+      }
+
+      /* ── 10 顶部导航 ── */
+      .nav-demo {
+        border: 1px solid var(--kk-line);
+        background: var(--twilight-card);
+        overflow: hidden;
+      }
+
+      .nav-bar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: stretch;
+        height: 84px;
+        background: var(--twilight-card);
+        border-bottom: 1px solid var(--kk-line);
+        color: var(--kk-ink);
+      }
+
+      .nav-bar-left {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        padding: 0 24px 0 28px;
+      }
+
+      .nav-bar-logo {
+        display: inline-flex;
+        align-items: center;
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .nav-bar-logo img {
+        display: block;
+        width: 122px;
+        height: auto;
+      }
+
+      .nav-bar-logo:hover { opacity: 0.72; }
+
+      .nav-bar-logo:focus-visible {
+        outline: 2px solid var(--kk-ink);
+        outline-offset: 4px;
+      }
+
+      .nav-bar-nav {
+        display: flex;
+        align-items: stretch;
+        justify-content: flex-end;
+      }
+
+      .nav-bar-item {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 6px;
+        min-width: 171.56px;
+        padding: 18px 18.75px 0;
+        color: var(--kk-ink);
+        text-decoration: none;
+      }
+
+      .nav-bar-label {
+        font-size: 13.125px;
+        font-weight: 400;
+        line-height: 1.1;
+        letter-spacing: 0;
+        color: color-mix(in srgb, var(--kk-ink) 50%, transparent);
+        transition: color 200ms ease;
+      }
+
+      .nav-bar-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .nav-bar-title {
+        position: relative;
+        display: block;
+        height: 1.2em;
+        overflow: hidden;
+        font-size: 16.875px;
+        font-weight: 500;
+        line-height: 1.2;
+        letter-spacing: 0;
+      }
+
+      .nav-bar-title span {
+        display: block;
+        white-space: nowrap;
+        transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .nav-bar-title span + span {
+        position: absolute;
+        top: 100%;
+        left: 0;
+      }
+
+      .nav-bar-item:hover .nav-bar-title span:first-child,
+      .nav-bar-item:focus-visible .nav-bar-title span:first-child {
+        transform: translateY(-100%);
+      }
+
+      .nav-bar-item:hover .nav-bar-title span + span,
+      .nav-bar-item:focus-visible .nav-bar-title span + span {
+        transform: translateY(-100%);
+      }
+
+      .nav-bar-icon {
+        position: relative;
+        display: block;
+        flex: none;
+        width: 13px;
+        height: 13px;
+        overflow: hidden;
+      }
+
+      .nav-bar-icon svg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .nav-bar-icon svg + svg { transform: translateX(-14px); }
+
+      .nav-bar-item:hover .nav-bar-icon svg:first-child,
+      .nav-bar-item:focus-visible .nav-bar-icon svg:first-child {
+        transform: translateX(14px);
+      }
+
+      .nav-bar-item:hover .nav-bar-icon svg + svg,
+      .nav-bar-item:focus-visible .nav-bar-icon svg + svg {
+        transform: translateX(0);
+      }
+
+      .nav-bar-item:hover .nav-bar-label,
+      .nav-bar-item:focus-visible .nav-bar-label {
+        color: color-mix(in srgb, var(--kk-ink) 78%, transparent);
+      }
+
+      .nav-bar-item:focus-visible {
+        outline: 2px solid var(--kk-ink);
+        outline-offset: -2px;
+      }
+
+      @media (max-width: 1180px) {
+        .nav-bar-item { min-width: 0; padding: 18px 14px 0; }
+      }
+
+      @media (max-width: 860px) {
+        .nav-bar-label { display: none; }
+      }
+
+      /* ── 入场 ── */
+      @keyframes kit-rise {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .kit-head,
+      .kit-index,
+      .kit-section {
+        animation: kit-rise 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      .kit-section:nth-of-type(2) { animation-delay: 40ms; }
+      .kit-section:nth-of-type(3) { animation-delay: 80ms; }
+      .kit-section:nth-of-type(4) { animation-delay: 120ms; }
+
+      /* ── 平板 ── */
+      @media (max-width: 1100px) {
+        .kit-head { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 56px 32px 40px; }
+        .kit-index { padding-inline: 32px; }
+        .kit-section { grid-template-columns: 240px minmax(0, 1fr); }
+        .kit-rail { padding: 32px 24px 36px 32px; }
+        .kit-stage { padding: 32px 32px 40px; }
+        .card-grid { grid-template-columns: minmax(0, 1fr); }
+        .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .form-grid { grid-template-columns: minmax(0, 1fr); }
+        .kit-split { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+      }
+
+      @media (max-width: 719.98px) {
+        .kit-head { padding: 40px 20px 32px; }
+        .kit-index { padding-inline: 20px; gap: 8px 18px; }
+        .kit-section { grid-template-columns: minmax(0, 1fr); }
+        .kit-rail { padding: 28px 20px; border-right: 0; border-bottom: 1px solid var(--kk-line); }
+        .kit-stage { padding: 28px 20px 36px; }
+        .kit-foot { padding: 24px 20px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .kit-head,
+        .kit-index,
+        .kit-section { animation: none; }
+
+        *,
+        *::before,
+        *::after { transition-duration: 0.01ms !important; }
+      }
+    </style>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PhotoDetail, PhotoSummary } from "../lib/api";
-import { imageSource } from "../lib/format";
+import { formatDate, imageSource } from "../lib/format";
 
 export interface PhotoViewerProps {
   photos: PhotoSummary[];
@@ -27,6 +27,9 @@ export default function PhotoViewer({
   const [scale, setScale] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
+  const [animate, setAnimate] = useState(false);
+
+  const animateTimer = useRef<number | null>(null);
 
   const rootRef = useRef<HTMLDivElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
@@ -39,6 +42,19 @@ export default function PhotoViewer({
   const resetZoom = useCallback(() => {
     setScale(1);
     setOffset({ x: 0, y: 0 });
+  }, []);
+
+  // 双击切换缩放时短暂开启过渡，滚轮与拖动保持即时响应。
+  const playZoomTransition = useCallback(() => {
+    setAnimate(true);
+    if (animateTimer.current) window.clearTimeout(animateTimer.current);
+    animateTimer.current = window.setTimeout(() => setAnimate(false), 380);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (animateTimer.current) window.clearTimeout(animateTimer.current);
+    };
   }, []);
 
   const goPrev = useCallback(() => {
@@ -166,6 +182,7 @@ export default function PhotoViewer({
 
   const image = imageSource(photo.media, "w2048");
   const exif = detail?.exif ?? {};
+  // 元数据区块始终占位：缺失的字段用占位符补齐，避免切换照片时底部高度跳动。
   const exifEntries = [
     { label: "相机", value: [exif.cameraMake, exif.cameraModel].filter(Boolean).join(" ") },
     { label: "镜头", value: exif.lensModel ?? "" },
@@ -175,9 +192,9 @@ export default function PhotoViewer({
     { label: "ISO", value: exif.iso ? String(exif.iso) : "" },
     { label: "曝光补偿", value: exif.exposureBias ?? "" },
     { label: "白平衡", value: exif.whiteBalance ?? "" },
-  ].filter((entry) => entry.value);
+  ];
 
-  const dateLabel = photo.takenAt || "";
+  const dateLabel = formatDate(photo.takenAt);
   const albumLabel = [photo.column?.name, photo.album?.name].filter(Boolean).join(" · ");
 
   return (
@@ -187,7 +204,11 @@ export default function PhotoViewer({
       role="dialog"
       aria-modal="true"
       aria-label={`${photo.title} 照片查看`}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
     >
+      <div className="viewer__dialog">
       <div className="viewer__top">
         <div>
           <h2 className="viewer__title">{photo.title}</h2>
@@ -209,9 +230,27 @@ export default function PhotoViewer({
 
       <div
         ref={stageRef}
-        className={`viewer__stage${scale > 1 ? " is-zoomed" : ""}${dragging ? " is-dragging" : ""}`}
-        onDoubleClick={resetZoom}
+        className={`viewer__stage${scale > 1 ? " is-zoomed" : ""}${dragging ? " is-dragging" : ""}${animate ? " is-animating" : ""}`}
+        onDoubleClick={(event) => {
+          // 双击导航按钮时不触发缩放切换。
+          if (event.target instanceof HTMLElement && event.target.closest("button")) return;
+          playZoomTransition();
+          if (scale > 1) {
+            resetZoom();
+            return;
+          }
+          // 以双击位置为中心放大，视觉上从落点推开。
+          const rect = event.currentTarget.getBoundingClientRect();
+          const targetScale = 2;
+          setScale(targetScale);
+          setOffset({
+            x: (event.clientX - (rect.left + rect.width / 2)) * (1 - targetScale),
+            y: (event.clientY - (rect.top + rect.height / 2)) * (1 - targetScale),
+          });
+        }}
         onPointerDown={(event) => {
+          // 点到左右切换区域时不启动拖动。
+          if (event.target instanceof HTMLElement && event.target.closest("button")) return;
           if (scale <= 1) return;
           (event.target as HTMLElement).setPointerCapture?.(event.pointerId);
           dragState.current = {
@@ -246,7 +285,16 @@ export default function PhotoViewer({
           disabled={(index as number) <= 0}
           onClick={goPrev}
         >
-          ‹
+          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false">
+            <path
+              d="M15 5 8 12l7 7"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
         </button>
         {image ? (
           <img
@@ -270,36 +318,43 @@ export default function PhotoViewer({
           disabled={(index as number) >= photos.length - 1}
           onClick={goNext}
         >
-          ›
+          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false">
+            <path
+              d="M9 5l7 7-7 7"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
         </button>
       </div>
 
       <div className="viewer__bottom">
         <div className="viewer__info">
           <div>
-            {photo.description ? <p className="viewer__description">{photo.description}</p> : null}
-            <p className="viewer__hint" style={{ marginTop: 8 }}>
-              {[photo.location, dateLabel, ...(photo.tags ?? [])].filter(Boolean).join(" · ")}
+            <p className="viewer__hint">
+              {[photo.location, dateLabel].filter(Boolean).join(" · ")}
             </p>
-            <p className="viewer__hint" style={{ marginTop: 6 }}>
-              滚轮缩放 · 拖动查看 · 双击复位 · ←/→ 切换 · Esc 关闭
-            </p>
+            {photo.description ? (
+              <p className="viewer__description" style={{ marginTop: 8 }}>
+                {photo.description}
+              </p>
+            ) : null}
           </div>
           <div>
-            {exifEntries.length ? (
-              <div className="exif-grid">
-                {exifEntries.map((entry) => (
-                  <p key={entry.label}>
-                    <b>{entry.label}</b>
-                    {entry.value}
-                  </p>
-                ))}
-              </div>
-            ) : (
-              <p className="viewer__hint">该照片暂无公开的拍摄信息。</p>
-            )}
+            <div className="exif-grid">
+              {exifEntries.map((entry) => (
+                <p key={entry.label}>
+                  <b>{entry.label}</b>
+                  {entry.value || "—"}
+                </p>
+              ))}
+            </div>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

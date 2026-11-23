@@ -3,6 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
 <BaseLayout
+  home
   title="关于"
   description="关于 TwilightLog：一个把文字与影像并置的个人站点，记录技术、旅记与日常的慢思考。"
   canonical="/about"
@@ -10,49 +11,157 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 >
   <div class="wrap">
     <header class="page-head">
-      <p class="eyebrow">About</p>
-      <h1 class="display">关于 TwilightLog</h1>
-      <p class="lede">
-        一些关于技术、旅记与日常的慢思考，一些城市和自然里的光线。写作与摄影在这里并置，留给愿意停留片刻的人。
+      <div class="quiet-meta reveal">
+        <span>关于</span>
+        <span>TWILIGHTLOG</span>
+      </div>
+      <h1 class="display reveal" style="--reveal-delay: 60ms">关于</h1>
+      <p class="lede reveal" style="--reveal-delay: 120ms">
+        一个把文字与影像并置的个人站点，记录技术、旅记与日常的慢思考。
       </p>
     </header>
 
-    <div class="about-body">
-      <p>
-        站点上的文字按专栏归档，影像按摄影专栏与相册归档，两者共用同一套标签。想看某类主题时，可以直接从标签进入；想按时间浏览时，专栏与相册都支持按日期排序。
+    <section class="about-body" aria-labelledby="about-title">
+      <p class="about-statement reveal" id="about-title">
+        把黄昏之后的光，<br />留在文字与影像之间。
       </p>
-      <p>
-        站点没有信息流式的推荐机制，首页只放编辑挑选的内容。搜索页支持关键词、标签、日期与排序的组合条件，条件会写入地址栏，方便回看。
-      </p>
-      <p>
-        如果想聊点什么，写信到
-        <a href="mailto:hello@twilightlog.com">hello@twilightlog.com</a>。
-      </p>
-    </div>
+
+      <div class="about-grid">
+        <div class="about-copy reveal" style="--reveal-delay: 80ms">
+          <p>
+            站点上的文字按专栏归档，影像按摄影专栏与相册归档，两者共用同一套标签。想看某类主题时，可以直接从标签进入；想按时间浏览时，专栏与相册都支持按日期排序。
+          </p>
+          <p>
+            站点没有信息流式的推荐机制，首页只放编辑挑选的内容。搜索页支持关键词、标签、日期与排序的组合条件，条件会写入地址栏，方便回看。
+          </p>
+
+          <a class="about-mail" href="mailto:hello@twilightlog.com">hello@twilightlog.com</a>
+        </div>
+
+        <figure class="about-photo reveal" style="--reveal-delay: 140ms">
+          <img
+            src="/images/photo-warm.jpg"
+            alt="一处暖光落在安静的室内"
+            width="1920"
+            height="1920"
+            loading="lazy"
+            decoding="async"
+          />
+          <figcaption>
+            <span>暖光</span>
+            <span>2025 / 杭州</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
   </div>
 </BaseLayout>
 
 <style>
   .about-body {
-    max-width: 64ch;
-    margin: 32px 0 96px;
-    font-size: 1.02rem;
-    line-height: 1.9;
-    color: var(--ink-soft);
+    padding: clamp(56px, 8vh, 88px) 0 clamp(96px, 14vh, 160px);
   }
 
-  .about-body p {
-    margin: 0 0 1.2em;
+  .about-statement {
+    max-width: 18em;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(30px, 3.6vw, 50px);
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: -0.02em;
+    color: #1a1e20;
   }
 
-  .about-body a {
-    color: var(--accent);
+  .about-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: start;
+    gap: clamp(48px, 6vw, 88px);
+    margin-top: clamp(56px, 8vh, 88px);
+  }
+
+  .about-copy p {
+    max-width: 46ch;
+    margin: 0 0 1.7em;
+    font-size: 14px;
+    line-height: 2.05;
+    letter-spacing: 0.01em;
+    color: rgba(26, 30, 32, 0.62);
+  }
+
+  .about-mail {
+    display: inline-block;
+    margin-top: 10px;
+    font-family: var(--font-display);
+    font-size: clamp(20px, 2vw, 28px);
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: #1a1e20;
     text-decoration: underline;
-    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+    transition: color 220ms ease;
   }
 
-  .about-body a:hover,
-  .about-body a:focus-visible {
-    text-decoration-thickness: 2px;
+  .about-mail:hover,
+  .about-mail:focus-visible {
+    color: #5f7681;
+  }
+
+  .about-photo {
+    margin: 0;
+  }
+
+  .about-photo img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid rgba(26, 30, 32, 0.12);
+    filter: saturate(0.86) contrast(1.02);
+    transition: filter 600ms ease;
+  }
+
+  .about-photo:hover img {
+    filter: saturate(0.98) contrast(1.02);
+  }
+
+  .about-photo figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 10px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: rgba(26, 30, 32, 0.68);
+  }
+
+  @media (max-width: 860px) {
+    .about-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 40px;
+    }
+
+    .about-photo {
+      width: min(100%, 460px);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .about-statement {
+      font-size: clamp(26px, 7.4vw, 34px);
+    }
+
+    .about-copy p {
+      font-size: 13px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .about-mail,
+    .about-photo img {
+      transition: none;
+    }
   }
 </style>

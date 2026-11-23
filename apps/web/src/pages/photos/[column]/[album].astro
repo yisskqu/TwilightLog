@@ -8,8 +8,7 @@ import {
   type Album,
   type PhotoSummary,
 } from "../../../lib/api";
-import { albumTime } from "../../../lib/api";
-import { formatDate, imageSource } from "../../../lib/format";
+import { imageSource } from "../../../lib/format";
 
 export async function getStaticPaths() {
   const columns = await listPhotoColumns();
@@ -34,7 +33,6 @@ interface Props {
 
 const { album, photos } = Astro.props as Props;
 const cover = imageSource(album.cover, "w1440");
-const updated = albumTime(album);
 const canonical = `/photos/${album.column.slug}/${album.slug}`;
 
 const jsonLd = {
@@ -52,6 +50,7 @@ const jsonLd = {
 ---
 
 <BaseLayout
+  home
   title={album.title}
   description={album.description || `${album.title} 相册。`}
   canonical={canonical}
@@ -60,41 +59,72 @@ const jsonLd = {
 >
   <div class="wrap">
     <nav class="breadcrumb" aria-label="面包屑">
-      <a href="/">首页</a>
-      <span aria-hidden="true">/</span>
       <a href="/photos">摄影</a>
-      <span aria-hidden="true">/</span>
-      <a href={`/photos/${album.column.slug}`}>{album.column.name}</a>
       <span aria-hidden="true">/</span>
       <span>{album.title}</span>
     </nav>
 
     <header class="album-head">
-      <p class="eyebrow">
-        {album.column.name}
-        {album.location ? ` · ${album.location}` : ""}
-      </p>
-      <h1 class="display">{album.title}</h1>
-      <p class="lede">{album.description}</p>
-      <div class="album-facts">
-        <span>{album.photoCount} 张照片</span>
-        {album.shotAt ? <span>拍摄于 {formatDate(album.shotAt)}</span> : null}
-        {updated ? <span>更新于 {formatDate(new Date(updated).toISOString())}</span> : null}
+      <h1 class="display reveal" style="--reveal-delay: 60ms">{album.title}</h1>
+      <p class="lede reveal" style="--reveal-delay: 120ms">{album.description}</p>
+      <div class="album-facts reveal" style="--reveal-delay: 180ms">
+        <span data-album-count>{photos.length} 张照片</span>
         {album.tags.length ? <span>{album.tags.join(" / ")}</span> : null}
       </div>
     </header>
 
     {
       photos.length > 0 ? (
+        <section class="filter-bar album-filter" aria-label="照片筛选" data-album-filter>
+          <div class="filter-row album-filter__row">
+            <div class="field grow album-filter__search">
+              <label for="album-q">搜索</label>
+              <input
+                id="album-q"
+                type="search"
+                placeholder="标题、地点或标签"
+                autocomplete="off"
+                data-album-q
+              />
+            </div>
+            <div class="filter-actions album-filter__actions">
+              <button type="button" class="btn ghost" data-album-reset>重置</button>
+            </div>
+            <div class="field filter-sort album-filter__sort">
+              <label for="album-sort">排序</label>
+              <span class="select-wrap">
+                <select id="album-sort" data-album-sort>
+                  <option value="date-desc">拍摄时间 · 最新</option>
+                  <option value="date-asc">拍摄时间 · 最早</option>
+                  <option value="title-asc">名称 · A→Z</option>
+                </select>
+              </span>
+            </div>
+          </div>
+          <p class="album-filter__empty" data-album-empty hidden>没有符合条件的照片。</p>
+        </section>
+      ) : null
+    }
+
+    {
+      photos.length > 0 ? (
         <div class="photo-masonry">
           {photos.map((photo, index) => {
             const image = imageSource(photo.media, "w960");
+            const haystack = [photo.title, photo.location, photo.description, ...(photo.tags ?? [])]
+              .filter(Boolean)
+              .join(" ")
+              .toLowerCase();
             return (
               <button
                 type="button"
-                class="photo-tile"
+                class="photo-tile reveal"
+                style={`--reveal-delay: ${Math.min(index % 6, 5) * 50}ms`}
                 data-photo-index={index}
-                aria-label={`查看照片：${photo.title}`}
+                data-title={photo.title}
+                data-date={photo.takenAt}
+                data-search={haystack}
+                aria-label={`查看照片：${photo.title}，${photo.location || photo.takenAt}`}
               >
                 {image ? (
                   <img
@@ -127,3 +157,106 @@ const jsonLd = {
 </BaseLayout>
 
 {photos.length > 0 ? <AlbumPhotoViewer client:load photos={photos} /> : null}
+
+<style>
+  .album-filter {
+    margin-top: 40px;
+  }
+
+  .album-filter__row {
+    align-items: flex-end;
+  }
+
+  .album-filter .album-filter__search {
+    flex: 0 1 33.333%;
+    max-width: 420px;
+  }
+
+  .album-filter__search input:focus,
+  .album-filter__search input:focus-visible {
+    outline: none;
+  }
+
+  .album-filter__actions {
+    order: 1;
+    margin-left: 0;
+  }
+
+  /* 与摄影 / 文章总览页的重置按钮保持同一尺寸与字距。 */
+  .album-filter__actions .btn {
+    min-height: 0;
+    padding: 8px 18px 9px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+  }
+
+  .album-filter__sort {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .album-filter__empty {
+    margin: 0;
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    color: rgba(34, 34, 34, 0.68);
+  }
+
+  @media (max-width: 760px) {
+    .album-filter .album-filter__search {
+      flex: 1 1 100%;
+      max-width: none;
+    }
+
+    .album-filter__sort {
+      margin-left: 0;
+    }
+  }
+</style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>("[data-album-filter]");
+  const grid = document.querySelector<HTMLElement>(".photo-masonry");
+  const query = bar?.querySelector<HTMLInputElement>("[data-album-q]");
+  const sort = bar?.querySelector<HTMLSelectElement>("[data-album-sort]");
+  const reset = bar?.querySelector<HTMLButtonElement>("[data-album-reset]");
+  const empty = bar?.querySelector<HTMLElement>("[data-album-empty]");
+  const count = document.querySelector<HTMLElement>("[data-album-count]");
+
+  if (bar && grid && query && sort && reset && empty && count) {
+    const tiles = Array.from(grid.querySelectorAll<HTMLElement>(".photo-tile"));
+
+    const apply = () => {
+      const keyword = query.value.trim().toLowerCase();
+
+      for (const tile of tiles) {
+        tile.hidden = Boolean(keyword) && !(tile.dataset.search ?? "").includes(keyword);
+      }
+
+      const sorted = [...tiles].sort((a, b) => {
+        if (sort.value === "title-asc") {
+          return (a.dataset.title ?? "").localeCompare(b.dataset.title ?? "", "zh-Hans-CN");
+        }
+        const diff = (a.dataset.date ?? "").localeCompare(b.dataset.date ?? "");
+        return sort.value === "date-asc" ? diff : -diff;
+      });
+
+      for (const tile of sorted) grid.appendChild(tile);
+
+      const visible = tiles.filter((tile) => !tile.hidden).length;
+      count.textContent = `${visible} 张照片`;
+      empty.hidden = visible > 0;
+    };
+
+    query.addEventListener("input", apply);
+    sort.addEventListener("change", apply);
+    reset.addEventListener("click", () => {
+      query.value = "";
+      sort.value = "date-desc";
+      apply();
+    });
+
+    apply();
+  }
+</script>

@@ -12,6 +12,8 @@ export type PhotoDetail = components["schemas"]["PhotoDetail"];
 export type SearchHit = components["schemas"]["SearchHit"];
 export type Recommendation = components["schemas"]["Recommendation"];
 export type HomeRecommendations = components["schemas"]["HomeRecommendations"];
+export type HomeAlbums = components["schemas"]["HomeAlbums"];
+export type HomeAlbumCard = components["schemas"]["HomeAlbumCard"];
 
 export interface Page<T> {
   items: T[];
@@ -76,6 +78,11 @@ export async function getRecommendations(limit = 10): Promise<HomeRecommendation
     withQuery("/api/v1/home/recommendations", { limit }),
   );
   return data ?? { items: [], n1: 3, n2: 3, autoFill: true };
+}
+
+/** Returns null when the API is unreachable so the page can fall back to demo data. */
+export async function getHomeAlbums(): Promise<HomeAlbums | null> {
+  return getJSON<HomeAlbums>("/api/v1/home/albums");
 }
 
 export async function listArticleColumns(pageSize = 50): Promise<Page<ArticleColumn>> {

@@ -1,0 +1,1332 @@
+{
+  "skillProvenance": {
+    "name": "solo-design",
+    "version": "2026.07.06.8",
+    "version_source": "skill-release-manifest.json",
+    "read_status": "ok"
+  },
+  "project": {
+    "name": "TwilightLog 页脚组件",
+    "resolvedLane": "existing_edit_add_comparison",
+    "operatingMode": "existing-edit",
+    "deviceType": "desktop",
+    "language": "zh-CN",
+    "brandPrefix": "twilight",
+    "selectedIntentWorkflowRead": true,
+    "intentProfile": {
+      "caseFamily": "existing_edit_add_comparison",
+      "routingReason": "在既有 twilightlog-page-kit 工程内新增桌面/移动组件页面，沿用已定稿的页脚视觉语言"
+    },
+    "mutationMode": "existing-edit",
+    "derivationType": "comparison-page",
+    "sourcePageId": "page-footer-component",
+    "sourceHtmlSrc": "pages/footer-component.html",
+    "inPlaceEditAllowed": false,
+    "affectedPageIds": [
+      "page-components-desktop",
+      "page-components-mobile",
+      "page-topbar-miux",
+      "page-topbar-miux-pc"
+    ],
+    "sourceProjectLaneHeritage": {
+      "inheritsFrom": "free_exploration",
+      "constraints": [
+        "沿用 colors_and_type.css 冷白 token",
+        "新增雾蓝强调色 #3c5a6d，仅用于按钮、当前页与焦点",
+        "彩色影像统一 saturate 0.92，不做黑白处理",
+        "沿用发丝线分格与零圆角",
+        "沿用 01.–05. 编号导航与 5px 圆点标签"
+      ]
+    },
+    "contextReadScope": {
+      "mainAgent": {
+        "forbiddenReads": [
+          "other intent-workflows/**",
+          "Sub-Agent implementation files before dispatch"
+        ]
+      },
+      "pageSubAgent": {
+        "allowedReads": [
+          "current lane page runtime guide",
+          "current lane dispatch contract excerpt",
+          "current Page Packet",
+          "supplementaryReads[] only"
+        ],
+        "forbiddenReads": [
+          "SKILL.md full re-read",
+          "other intent-workflows/**",
+          "full runtime-orchestration-summary.json unless explicitly sliced"
+        ]
+      }
+    },
+    "contextRequirementsLoaded": [
+      {
+        "path": "shared-runtime/runtime-boundaries/lane-runtime-contracts.md",
+        "readStatus": "loaded",
+        "bodyRead": true
+      },
+      {
+        "path": "shared-runtime/agent-dispatch-runtime/lane-dispatch-index.md",
+        "readStatus": "loaded",
+        "bodyRead": true
+      },
+      {
+        "path": "delivery-quality/page-rendering-quality-gate.md",
+        "readStatus": "loaded",
+        "bodyRead": true
+      },
+      {
+        "path": "delivery-quality/design-artifact-validation.md",
+        "readStatus": "loaded",
+        "bodyRead": true
+      },
+      {
+        "path": "delivery-quality/delivery-evidence-contract.md",
+        "readStatus": "loaded",
+        "bodyRead": true
+      },
+      {
+        "path": "visual-experience/visual-experience-guidelines.md",
+        "readStatus": "loaded",
+        "bodyRead": true
+      }
+    ],
+    "cssPreflightEvidence": {
+      "applies": true,
+      "status": "passed",
+      "command": "node {SKILL_DIR}/shared-runtime/deterministic-tooling/apply-html-head-contract.mjs <css-path> <preflight-html> --title=\"Preflight\" --lang=zh-CN --prefix=twilight",
+      "brandPrefix": "twilight",
+      "checks": {
+        "themeVars": "present",
+        "semanticTokenFallback": "present",
+        "themeInline": "present",
+        "tailwindCdn": "present",
+        "htmlClass": "present",
+        "semanticMappings": "resolved"
+      },
+      "retryCount": 0,
+      "blockingReason": null
+    },
+    "validationRunDiscipline": {
+      "maxFullValidationRuns": 2,
+      "softWarningsTriggerRepair": false,
+      "blockingRepairMode": "targeted-once",
+      "forbiddenRepairTriggers": [
+        "soft-warning-only",
+        "provenance-warning-only",
+        "style-warning-only"
+      ]
+    },
+    "lowValueCallWatchdog": {
+      "applies": true,
+      "noProgressSignals": [
+        "no_tool_call",
+        "no_artifact_diff",
+        "no_structured_decision"
+      ],
+      "noProgressNextAction": "enter_readiness_or_blocked_summary"
+    },
+    "styleContinuityAnchors": [
+      "暖纸底色与近黑墨色",
+      "0.09 透明度发丝线分格",
+      "序号 + 标题的导航行",
+      "标签贴顶、内容贴底的底部信息区"
+    ],
+    "defaultDeliverableVisibility": {
+      "applies": true,
+      "requiredVisibleRegions": [
+        {
+          "htmlSrc": "pages/footer-component.html",
+          "selector": "#site-footer",
+          "label": "页脚组件完整内容",
+          "source": "user requirement"
+        }
+      ],
+      "hiddenAllowed": []
+    },
+    "dispatchPreflightManifest": [
+      {
+        "recorded_at": "2026-11-19T14:46:55.915Z",
+        "generatedBy": "build-page-dispatch-manifest.mjs",
+        "packetType": "FreePagePacket",
+        "laneContract": {
+          "resolvedLane": "free_exploration",
+          "packetType": "FreePagePacket",
+          "pageRuntimeGuide": "intent-workflows/intent-page-free-exploration/free-exploration-page-runtime.md",
+          "dispatchContract": "intent-workflows/intent-page-free-exploration/dispatch-contract.md"
+        },
+        "taskLinePresent": true,
+        "outputPathPresent": true,
+        "sharedTemplate": "intent-workflows/intent-page-free-exploration/free-exploration-page-runtime.md",
+        "nodeId": "page-footer-component",
+        "htmlSrc": "pages/footer-component.html",
+        "supplementaryReads": [],
+        "allowedWritePaths": [
+          "pages/footer-component.html",
+          "assets/"
+        ],
+        "forbiddenWriteRoots": [
+          "*.design",
+          "runtime-orchestration-summary.json",
+          "validation-report.json",
+          "finish-readiness-report.json",
+          "restore-contract-report.json",
+          "page-generation-summary.json"
+        ],
+        "toolPolicy": {
+          "todoWriteAllowed": false,
+          "validationScriptsAllowed": false,
+          "previewAllowed": false,
+          "helperScriptsAllowed": false,
+          "designFileWriteAllowed": false,
+          "allowedWritePaths": [
+            "pages/footer-component.html",
+            "assets/"
+          ]
+        },
+        "skillRuntime": {
+          "skillDir": "C:\\Users\\FYZ\\.trae-cn\\plugins\\trae-remote-official\\trae-design\\0.1.3\\skills\\solo-design",
+          "deterministicToolDir": "C:\\Users\\FYZ\\.trae-cn\\plugins\\trae-remote-official\\trae-design\\0.1.3\\skills\\solo-design\\shared-runtime\\deterministic-tooling",
+          "toolPaths": {
+            "applyHtmlHeadContract": "C:\\Users\\FYZ\\.trae-cn\\plugins\\trae-remote-official\\trae-design\\0.1.3\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\apply-html-head-contract.mjs",
+            "recordDispatchCompletion": "C:\\Users\\FYZ\\.trae-cn\\plugins\\trae-remote-official\\trae-design\\0.1.3\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\record-dispatch-completion.mjs",
+            "buildPageDispatchManifest": "C:\\Users\\FYZ\\.trae-cn\\plugins\\trae-remote-official\\trae-design\\0.1.3\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\build-page-dispatch-manifest.mjs",
+            "validateDesignWorkspace": "C:\\Users\\FYZ\\.trae-cn\\plugins\\trae-remote-official\\trae-design\\0.1.3\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\validate-design-workspace.mjs",
+            "validateFinishReadiness": "C:\\Users\\FYZ\\.trae-cn\\plugins\\trae-remote-official\\trae-design\\0.1.3\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\validate-finish-readiness.mjs",
+            "validateRestoreContract": "C:\\Users\\FYZ\\.trae-cn\\plugins\\trae-remote-official\\trae-design\\0.1.3\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\validate-restore-contract.mjs"
+          },
+          "requiredForPageSubAgent": [
+            "applyHtmlHeadContract",
+            "recordDispatchCompletion"
+          ],
+          "pathInjection": "absolute",
+          "pathContract": "Do not use {SKILL_DIR} placeholders inside Page Sub-Agent packets; use toolPaths.* absolute paths.",
+          "commandTemplates": {
+            "recordDispatchCompletion": "node \"C:\\Users\\FYZ\\.trae-cn\\plugins\\trae-remote-official\\trae-design\\0.1.3\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\record-dispatch-completion.mjs\" \"e:\\Peoject\\Web\\TwilightLog\\design\\twilightlog-page-kit\" --node-id=\"page-footer-component\" --html-src=\"pages/footer-component.html\" --status=completed --changed-files=<comma-separated-project-relative-files> --trace-digest=<main-agent-runtime-trace-digest> --tool-ledger-json=<tool-ledger-json-or-file>"
+          }
+        },
+        "cssFilePath": "e:\\Peoject\\Web\\TwilightLog\\design\\twilightlog-page-kit\\colors_and_type.css",
+        "htmlFilePath": "e:\\Peoject\\Web\\TwilightLog\\design\\twilightlog-page-kit\\pages\\footer-component.html",
+        "brandPrefix": "twilight",
+        "aestheticsMode": "free-explore",
+        "toolDisciplineBlockPresent": true,
+        "fillHtmlHeadCommand": "node \"C:\\Users\\FYZ\\.trae-cn\\plugins\\trae-remote-official\\trae-design\\0.1.3\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\apply-html-head-contract.mjs\" \"e:\\Peoject\\Web\\TwilightLog\\design\\twilightlog-page-kit\\colors_and_type.css\" \"e:\\Peoject\\Web\\TwilightLog\\design\\twilightlog-page-kit\\pages\\footer-component.html\" --title=\"页脚组件\" --lang=\"zh-CN\" --prefix=\"twilight\" --replace-head",
+        "headFillMode": "replace-head-after-body",
+        "viewportMode": "document-scroll",
+        "completionSchemaExpected": "compact",
+        "restoreFields": null,
+        "restoreContractStatus": null,
+        "restoreCompactPacket": null,
+        "deterministicCommands": null,
+        "sourceAuthorityLock": null,
+        "preDispatchFileHashes": {
+          "twilightlog-page-kit.design": "3d2215ba502b030a0868ad0a023f6ab91c020760264bbea499e64b6449deb732"
+        },
+        "contextPreflight": {
+          "workflowPath": "intent-workflows/intent-page-free-exploration/INTENT_WORKFLOW.md",
+          "requiredContextFiles": [
+            "shared-runtime/runtime-boundaries/lane-runtime-contracts.md",
+            "shared-runtime/agent-dispatch-runtime/lane-dispatch-index.md",
+            "delivery-quality/page-rendering-quality-gate.md",
+            "delivery-quality/design-artifact-validation.md",
+            "delivery-quality/delivery-evidence-contract.md",
+            "visual-experience/visual-experience-guidelines.md"
+          ],
+          "optionalContextFiles": [],
+          "passed": true
+        },
+        "pageSliceOnly": true,
+        "requiredFieldsPresent": true,
+        "missingFields": [],
+        "fillHtmlHeadCommandValid": true,
+        "mobileNavigation": {
+          "required": false,
+          "appliesToThisPage": false,
+          "canonicalHtmlIncluded": false,
+          "missingFields": []
+        },
+        "persistedToSummary": true,
+        "taskQueryAudited": false,
+        "proofSource": "summary-only",
+        "largeWorkflowFilesInTaskQuery": null
+      },
+      {
+        "recorded_at": "2026-11-19T14:46:55.915Z",
+        "generatedBy": "build-page-dispatch-manifest.mjs",
+        "packetType": "FreePagePacket",
+        "laneContract": {
+          "resolvedLane": "free_exploration",
+          "packetType": "FreePagePacket",
+          "pageRuntimeGuide": "intent-workflows/intent-page-free-exploration/free-exploration-page-runtime.md",
+          "dispatchContract": "intent-workflows/intent-page-free-exploration/dispatch-contract.md"
+        },
+        "taskLinePresent": true,
+        "outputPathPresent": true,
+        "sharedTemplate": "intent-workflows/intent-page-free-exploration/free-exploration-page-runtime.md",
+        "nodeId": "page-footer-component-mobile",
+        "htmlSrc": "pages/footer-component-mobile.html",
+        "supplementaryReads": [],
+        "allowedWritePaths": [
+          "pages/footer-component-mobile.html",
+          "assets/"
+        ],
+        "forbiddenWriteRoots": [
+          "*.design",
+          "runtime-orchestration-summary.json",
+          "validation-report.json",
+          "finish-readiness-report.json",
+          "restore-contract-report.json",
+          "page-generation-summary.json"
+        ],
+        "toolPolicy": {
+          "todoWriteAllowed": false,
+          "validationScriptsAllowed": false,
+          "previewAllowed": false,
+          "helperScriptsAllowed": false,
+          "designFileWriteAllowed": false,
+          "allowedWritePaths": [
+            "pages/footer-component-mobile.html",
+            "assets/"
+          ]
+        },
+        "skillRuntime": {
+          "skillDir": "C:\\Users\\FYZ\\.trae-cn\\plugins\\trae-remote-official\\trae-design\\0.1.3\\skills\\solo-design",
+          "deterministicToolDir": "C:\\Users\\FYZ\\.trae-cn\\plugins\\trae-remote-official\\trae-design\\0.1.3\\skills\\solo-design\\shared-runtime\\deterministic-tooling",
+          "toolPaths": {
+            "applyHtmlHeadContract": "C:\\Users\\FYZ\\.trae-cn\\plugins\\trae-remote-official\\trae-design\\0.1.3\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\apply-html-head-contract.mjs",
+            "recordDispatchCompletion": "C:\\Users\\FYZ\\.trae-cn\\plugins\\trae-remote-official\\trae-design\\0.1.3\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\record-dispatch-completion.mjs",
+            "buildPageDispatchManifest": "C:\\Users\\FYZ\\.trae-cn\\plugins\\trae-remote-official\\trae-design\\0.1.3\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\build-page-dispatch-manifest.mjs",
+            "validateDesignWorkspace": "C:\\Users\\FYZ\\.trae-cn\\plugins\\trae-remote-official\\trae-design\\0.1.3\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\validate-design-workspace.mjs",
+            "validateFinishReadiness": "C:\\Users\\FYZ\\.trae-cn\\plugins\\trae-remote-official\\trae-design\\0.1.3\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\validate-finish-readiness.mjs",
+            "validateRestoreContract": "C:\\Users\\FYZ\\.trae-cn\\plugins\\trae-remote-official\\trae-design\\0.1.3\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\validate-restore-contract.mjs"
+          },
+          "requiredForPageSubAgent": [
+            "applyHtmlHeadContract",
+            "recordDispatchCompletion"
+          ],
+          "pathInjection": "absolute",
+          "pathContract": "Do not use {SKILL_DIR} placeholders inside Page Sub-Agent packets; use toolPaths.* absolute paths.",
+          "commandTemplates": {
+            "recordDispatchCompletion": "node \"C:\\Users\\FYZ\\.trae-cn\\plugins\\trae-remote-official\\trae-design\\0.1.3\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\record-dispatch-completion.mjs\" \"e:\\Peoject\\Web\\TwilightLog\\design\\twilightlog-page-kit\" --node-id=\"page-footer-component-mobile\" --html-src=\"pages/footer-component-mobile.html\" --status=completed --changed-files=<comma-separated-project-relative-files> --trace-digest=<main-agent-runtime-trace-digest> --tool-ledger-json=<tool-ledger-json-or-file>"
+          }
+        },
+        "cssFilePath": "e:\\Peoject\\Web\\TwilightLog\\design\\twilightlog-page-kit\\colors_and_type.css",
+        "htmlFilePath": "e:\\Peoject\\Web\\TwilightLog\\design\\twilightlog-page-kit\\pages\\footer-component-mobile.html",
+        "brandPrefix": "twilight",
+        "aestheticsMode": "free-explore",
+        "toolDisciplineBlockPresent": true,
+        "fillHtmlHeadCommand": "node \"C:\\Users\\FYZ\\.trae-cn\\plugins\\trae-remote-official\\trae-design\\0.1.3\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\apply-html-head-contract.mjs\" \"e:\\Peoject\\Web\\TwilightLog\\design\\twilightlog-page-kit\\colors_and_type.css\" \"e:\\Peoject\\Web\\TwilightLog\\design\\twilightlog-page-kit\\pages\\footer-component-mobile.html\" --title=\"页脚组件 · 移动端\" --lang=\"zh-CN\" --prefix=\"twilight\" --replace-head",
+        "headFillMode": "replace-head-after-body",
+        "viewportMode": "document-scroll",
+        "completionSchemaExpected": "compact",
+        "restoreFields": null,
+        "restoreContractStatus": null,
+        "restoreCompactPacket": null,
+        "deterministicCommands": null,
+        "sourceAuthorityLock": null,
+        "preDispatchFileHashes": {
+          "twilightlog-page-kit.design": "3d2215ba502b030a0868ad0a023f6ab91c020760264bbea499e64b6449deb732"
+        },
+        "contextPreflight": {
+          "workflowPath": "intent-workflows/intent-page-free-exploration/INTENT_WORKFLOW.md",
+          "requiredContextFiles": [
+            "shared-runtime/runtime-boundaries/lane-runtime-contracts.md",
+            "shared-runtime/agent-dispatch-runtime/lane-dispatch-index.md",
+            "delivery-quality/page-rendering-quality-gate.md",
+            "delivery-quality/design-artifact-validation.md",
+            "delivery-quality/delivery-evidence-contract.md",
+            "visual-experience/visual-experience-guidelines.md"
+          ],
+          "optionalContextFiles": [],
+          "passed": true
+        },
+        "pageSliceOnly": true,
+        "requiredFieldsPresent": true,
+        "missingFields": [],
+        "fillHtmlHeadCommandValid": true,
+        "mobileNavigation": {
+          "required": false,
+          "appliesToThisPage": false,
+          "canonicalHtmlIncluded": false,
+          "missingFields": []
+        },
+        "persistedToSummary": true,
+        "taskQueryAudited": false,
+        "proofSource": "summary-only",
+        "largeWorkflowFilesInTaskQuery": null
+      }
+    ],
+    "readScopeLedger": [
+      {
+        "actor": "page-sub-agent",
+        "lane": "free_exploration",
+        "path": "intent-workflows/intent-page-free-exploration/free-exploration-page-runtime.md",
+        "reason": "page runtime guide",
+        "scopeClass": "page-runtime",
+        "declaredBeforeRead": true,
+        "recordedAt": "2026-11-19T13:54:24.189Z",
+        "nodeId": "page-footer-component",
+        "htmlSrc": "pages/footer-component.html"
+      },
+      {
+        "actor": "page-sub-agent",
+        "lane": "free_exploration",
+        "path": "intent-workflows/intent-page-free-exploration/dispatch-contract.md",
+        "reason": "dispatch contract",
+        "scopeClass": "dispatch-contract",
+        "declaredBeforeRead": true,
+        "recordedAt": "2026-11-19T13:54:24.189Z",
+        "nodeId": "page-footer-component",
+        "htmlSrc": "pages/footer-component.html"
+      }
+    ],
+    "validationHistory": [
+      {
+        "reportPath": "validation-report.json",
+        "checkedAt": "2026-11-19T13:57:06.695Z",
+        "success": false,
+        "exitCode": 1,
+        "renderBlockingErrorCount": 2,
+        "repairPlanHints": []
+      },
+      {
+        "reportPath": "validation-report.json",
+        "reportHash": "60c04661054a251f7b672a5c2c13ad7f4106e1b9f21fc6f82a9c97379b10aee5",
+        "checkedAt": "2026-11-19T13:58:14.054Z",
+        "success": true,
+        "exitCode": 0,
+        "renderBlockingErrorCount": 0,
+        "repairPlanHints": [],
+        "errorSignatures": [],
+        "terminalState": null
+      },
+      {
+        "reportPath": "validation-report.json",
+        "reportHash": "e86eab229c2e80d59e24d014215e05b9c8a1f5ae1b918a942cedc21889d980ba",
+        "checkedAt": "2026-11-21T05:07:46.793Z",
+        "success": false,
+        "exitCode": 1,
+        "renderBlockingErrorCount": 3,
+        "repairPlanHints": [],
+        "errorSignatures": [
+          {
+            "errorClass": "artifact-readiness",
+            "normalized": "[assets-coverage] Image file \"assets/photo-concrete.jpg\" exists on disk but is not registered as a type:\"image\" node in any .design file. Every image asset must have a corresponding image node so it surfaces on the canvas. Fix: append an image node to .design (see intent-workflows/intent-project-complex-build/01-graphic-asset-preparation.md or intent-workflows/intent-project-mutation/edit-existing-project.md Step 2b').",
+            "signature": "a38abac4174add88e86e698db298b7a74bf8f208c79980a9756179762dfa6f47"
+          },
+          {
+            "errorClass": "artifact-readiness",
+            "normalized": "[assets-coverage] Image file \"assets/photo-horizon.jpg\" exists on disk but is not registered as a type:\"image\" node in any .design file. Every image asset must have a corresponding image node so it surfaces on the canvas. Fix: append an image node to .design (see intent-workflows/intent-project-complex-build/01-graphic-asset-preparation.md or intent-workflows/intent-project-mutation/edit-existing-project.md Step 2b').",
+            "signature": "7b544d0f1447da619e8fafd5282dd4cc20bff29fc80d4f855e548f6986e4ce93"
+          },
+          {
+            "errorClass": "artifact-readiness",
+            "normalized": "[assets-coverage] Image file \"assets/photo-still.jpg\" exists on disk but is not registered as a type:\"image\" node in any .design file. Every image asset must have a corresponding image node so it surfaces on the canvas. Fix: append an image node to .design (see intent-workflows/intent-project-complex-build/01-graphic-asset-preparation.md or intent-workflows/intent-project-mutation/edit-existing-project.md Step 2b').",
+            "signature": "9283a3918cc57cff0a23c0797e388c9d456eb393da3b8194b237bb3b5b15c39f"
+          }
+        ],
+        "terminalState": null
+      },
+      {
+        "reportPath": "validation-report.json",
+        "reportHash": "d7d498ba0ccb32653cbcf6f13779930f3375aa6a3fdc676eb524ab1d91c3b3f5",
+        "checkedAt": "2026-11-21T05:08:27.234Z",
+        "success": true,
+        "exitCode": 0,
+        "renderBlockingErrorCount": 0,
+        "repairPlanHints": [],
+        "errorSignatures": [],
+        "terminalState": null
+      },
+      {
+        "reportPath": "validation-report.json",
+        "checkedAt": "2026-11-21T14:10:51.151Z",
+        "success": true,
+        "exitCode": 0,
+        "renderBlockingErrorCount": 0,
+        "repairPlanHints": [],
+        "errorSignatures": [],
+        "terminalState": null
+      },
+      {
+        "reportPath": "validation-report.json",
+        "checkedAt": "2026-11-21T14:13:28.609Z",
+        "success": true,
+        "exitCode": 0,
+        "renderBlockingErrorCount": 0,
+        "repairPlanHints": [],
+        "errorSignatures": [],
+        "terminalState": null
+      },
+      {
+        "reportPath": "validation-report.json",
+        "checkedAt": "2026-11-21T14:18:39.520Z",
+        "success": true,
+        "exitCode": 0,
+        "renderBlockingErrorCount": 0,
+        "repairPlanHints": [],
+        "errorSignatures": [],
+        "terminalState": null
+      },
+      {
+        "reportPath": "validation-report.json",
+        "checkedAt": "2026-11-21T14:23:44.543Z",
+        "success": true,
+        "exitCode": 0,
+        "renderBlockingErrorCount": 0,
+        "repairPlanHints": [],
+        "errorSignatures": [],
+        "terminalState": null
+      },
+      {
+        "reportPath": "validation-report.json",
+        "checkedAt": "2026-11-21T14:27:08.873Z",
+        "success": true,
+        "exitCode": 0,
+        "renderBlockingErrorCount": 0,
+        "repairPlanHints": [],
+        "errorSignatures": [],
+        "terminalState": null
+      },
+      {
+        "reportPath": "validation-report.json",
+        "checkedAt": "2026-11-21T14:32:42.595Z",
+        "success": true,
+        "exitCode": 0,
+        "renderBlockingErrorCount": 0,
+        "repairPlanHints": [],
+        "errorSignatures": [],
+        "terminalState": null
+      },
+      {
+        "reportPath": "validation-report.json",
+        "checkedAt": "2026-11-21T14:35:13.838Z",
+        "success": true,
+        "exitCode": 0,
+        "renderBlockingErrorCount": 0,
+        "repairPlanHints": [],
+        "errorSignatures": [],
+        "terminalState": null
+      },
+      {
+        "reportPath": "validation-report.json",
+        "checkedAt": "2026-11-21T14:36:07.390Z",
+        "success": true,
+        "exitCode": 0,
+        "renderBlockingErrorCount": 0,
+        "repairPlanHints": [],
+        "errorSignatures": [],
+        "terminalState": null
+      },
+      {
+        "reportPath": "validation-report.json",
+        "checkedAt": "2026-11-21T14:38:41.707Z",
+        "success": true,
+        "exitCode": 0,
+        "renderBlockingErrorCount": 0,
+        "repairPlanHints": [],
+        "errorSignatures": [],
+        "terminalState": null
+      },
+      {
+        "reportPath": "validation-report.json",
+        "checkedAt": "2026-11-21T14:42:00.308Z",
+        "success": true,
+        "exitCode": 0,
+        "renderBlockingErrorCount": 0,
+        "repairPlanHints": [],
+        "errorSignatures": [],
+        "terminalState": null
+      },
+      {
+        "reportPath": "validation-report.json",
+        "checkedAt": "2026-11-21T14:44:49.338Z",
+        "success": true,
+        "exitCode": 0,
+        "renderBlockingErrorCount": 0,
+        "repairPlanHints": [],
+        "errorSignatures": [],
+        "terminalState": null
+      }
+    ],
+    "validationRepairLedger": [
+      {
+        "failedReportPath": "validation-report.json",
+        "failedReportHash": "54c4e733becc2f70246641a47282cf28542d6fd94647d263a9b80cc6d8c0d4dd",
+        "repairWorkflowReadPath": "intent-workflows/intent-project-mutation/main-agent-repair-workflow.md",
+        "repairStartedAt": "2026-11-19T13:57:14.336Z",
+        "repairEntryStatus": "revalidated-success",
+        "ownerTriage": [
+          {
+            "owner": "main-agent",
+            "errorClass": "dispatch-preflight-or-ownership",
+            "affectedFiles": [],
+            "repairScope": "return_to_dispatch_preflight_gate",
+            "strategy": "read summary and dispatch contract only"
+          },
+          {
+            "owner": "main-agent",
+            "errorClass": "artifact-readiness",
+            "affectedFiles": [],
+            "repairScope": "repair_design_registration_or_file_reference_only",
+            "strategy": "read .design and affected file metadata only"
+          }
+        ],
+        "repairPlanHints": [],
+        "repairActions": [
+          {
+            "owner": "main-agent",
+            "errorClass": "dispatch-preflight-or-ownership",
+            "affectedFiles": [
+              "runtime-orchestration-summary.json"
+            ],
+            "action": "add_expected_dispatches",
+            "observedFileHashes": [
+              {
+                "path": "runtime-orchestration-summary.json",
+                "hash": "f5f7b4fe22fa5a3086de7001221e4109907b2c388aafea4a7cdfc92277ed138e"
+              }
+            ],
+            "preEditFileHashes": [],
+            "postEditFileHashes": [],
+            "repairOwnedFields": [
+              "dispatch-preflight-or-ownership"
+            ],
+            "recordedAt": "2026-11-19T13:57:36.099Z",
+            "repairActionTableRequired": true
+          },
+          {
+            "owner": "main-agent",
+            "errorClass": "artifact-readiness",
+            "affectedFiles": [
+              "twilightlog-page-kit.design",
+              "assets/logo-hikkitai.svg"
+            ],
+            "action": "append_image_node",
+            "observedFileHashes": [
+              {
+                "path": "twilightlog-page-kit.design",
+                "hash": "378d4c0dcd50b6b058164f1a2ac0cf8f6e9bdf8f9de064aaa9022d7294704dd7"
+              },
+              {
+                "path": "assets/logo-hikkitai.svg",
+                "hash": "227a28d4b5e7016bd23ac5dd0e5b4e5064403cb7007d0c4d8ce698e5501b38ac"
+              }
+            ],
+            "preEditFileHashes": [],
+            "postEditFileHashes": [],
+            "repairOwnedFields": [
+              "artifact-readiness"
+            ],
+            "recordedAt": "2026-11-19T13:57:36.152Z",
+            "repairActionTableRequired": true
+          }
+        ],
+        "revalidationReportPath": "validation-report.json",
+        "revalidationReportHash": "60c04661054a251f7b672a5c2c13ad7f4106e1b9f21fc6f82a9c97379b10aee5",
+        "revalidationSuccess": true,
+        "blockedReason": null,
+        "revalidationRecordedAt": "2026-11-19T13:58:17.331Z"
+      },
+      {
+        "failedReportPath": "validation-report.json",
+        "failedReportHash": "e86eab229c2e80d59e24d014215e05b9c8a1f5ae1b918a942cedc21889d980ba",
+        "repairWorkflowReadPath": "intent-workflows/intent-project-mutation/main-agent-repair-workflow.md",
+        "repairStartedAt": "2026-11-21T05:07:58.277Z",
+        "repairEntryStatus": "revalidated-success",
+        "ownerTriage": [
+          {
+            "owner": "main-agent",
+            "errorClass": "artifact-readiness",
+            "affectedFiles": [],
+            "repairScope": "repair_design_registration_or_file_reference_only",
+            "strategy": "read .design and affected file metadata only"
+          },
+          {
+            "owner": "main-agent",
+            "errorClass": "artifact-readiness",
+            "affectedFiles": [],
+            "repairScope": "repair_design_registration_or_file_reference_only",
+            "strategy": "read .design and affected file metadata only"
+          },
+          {
+            "owner": "main-agent",
+            "errorClass": "artifact-readiness",
+            "affectedFiles": [],
+            "repairScope": "repair_design_registration_or_file_reference_only",
+            "strategy": "read .design and affected file metadata only"
+          }
+        ],
+        "repairPlanHints": [],
+        "repairActions": [
+          {
+            "owner": "main-agent",
+            "errorClass": "artifact-readiness",
+            "affectedFiles": [
+              "twilightlog-page-kit.design",
+              "assets/photo-horizon.jpg",
+              "assets/photo-concrete.jpg",
+              "assets/photo-still.jpg"
+            ],
+            "action": "append_image_nodes",
+            "observedFileHashes": [
+              {
+                "path": "twilightlog-page-kit.design",
+                "hash": "d52484a4764596c53ddadcb593950e6ebe46aa855b5a5f15330ded6a95aaed87"
+              },
+              {
+                "path": "assets/photo-horizon.jpg",
+                "hash": "c55268f35ead446aef70cbcdd4c60ad52c028e3dfb87ad811344068e580b5ecf"
+              },
+              {
+                "path": "assets/photo-concrete.jpg",
+                "hash": "8f32b5fb1317d6abfb6423627d7ee4f6a94f2fa035cb070725df801b5c53ee43"
+              },
+              {
+                "path": "assets/photo-still.jpg",
+                "hash": "75edd2bd2f24080789b26716463cbb474eab8514dc58aaf5e2ebb2aa3a33e8f6"
+              }
+            ],
+            "preEditFileHashes": [],
+            "postEditFileHashes": [],
+            "repairOwnedFields": [
+              "artifact-readiness"
+            ],
+            "recordedAt": "2026-11-21T05:08:03.040Z",
+            "repairActionTableRequired": true
+          }
+        ],
+        "revalidationReportPath": "validation-report.json",
+        "revalidationReportHash": "d7d498ba0ccb32653cbcf6f13779930f3375aa6a3fdc676eb524ab1d91c3b3f5",
+        "revalidationSuccess": true,
+        "blockedReason": null,
+        "revalidationRecordedAt": "2026-11-21T05:08:32.969Z"
+      }
+    ],
+    "repairEntryEvidence": [
+      {
+        "failedReportPath": "validation-report.json",
+        "failedReportHash": "54c4e733becc2f70246641a47282cf28542d6fd94647d263a9b80cc6d8c0d4dd",
+        "repairWorkflowReadPath": "intent-workflows/intent-project-mutation/main-agent-repair-workflow.md",
+        "repairStartedAt": "2026-11-19T13:57:14.336Z",
+        "ledgerIndex": 0,
+        "ownerTriageCount": 2,
+        "repairActionCount": 2,
+        "revalidationReportPath": "validation-report.json",
+        "revalidationReportHash": "60c04661054a251f7b672a5c2c13ad7f4106e1b9f21fc6f82a9c97379b10aee5",
+        "revalidationSuccess": true
+      },
+      {
+        "failedReportPath": "validation-report.json",
+        "failedReportHash": "e86eab229c2e80d59e24d014215e05b9c8a1f5ae1b918a942cedc21889d980ba",
+        "repairWorkflowReadPath": "intent-workflows/intent-project-mutation/main-agent-repair-workflow.md",
+        "repairStartedAt": "2026-11-21T05:07:58.277Z",
+        "ledgerIndex": 1,
+        "ownerTriageCount": 3,
+        "repairActionCount": 1,
+        "revalidationReportPath": "validation-report.json",
+        "revalidationReportHash": "d7d498ba0ccb32653cbcf6f13779930f3375aa6a3fdc676eb524ab1d91c3b3f5",
+        "revalidationSuccess": true
+      }
+    ],
+    "mainAgentPostDispatchMutations": [
+      {
+        "path": "twilightlog-page-kit.design",
+        "owner": "main-agent",
+        "reason": "added mobile page node; registered image nodes"
+      },
+      {
+        "path": "pages/footer-component.html",
+        "owner": "main-agent",
+        "reason": "desktop footer revisions"
+      },
+      {
+        "path": "pages/footer-component-mobile.html",
+        "owner": "main-agent",
+        "reason": "added mobile footer page"
+      },
+      {
+        "path": "assets/logo-hikkitai.svg",
+        "owner": "main-agent",
+        "reason": "logo italic without faux bold"
+      },
+      {
+        "path": "assets/icon-police-badge.png",
+        "owner": "main-agent",
+        "reason": "added police filing badge"
+      },
+      {
+        "path": "colors_and_type.css",
+        "owner": "main-agent",
+        "reason": "cool white palette"
+      },
+      {
+        "path": "pages/components-desktop.html",
+        "owner": "main-agent",
+        "reason": "added desktop component showcase page"
+      },
+      {
+        "path": "pages/components-mobile.html",
+        "owner": "main-agent",
+        "reason": "added mobile component showcase page"
+      },
+      {
+        "path": "assets/photo-horizon.jpg",
+        "owner": "main-agent",
+        "reason": "generated color article cover"
+      },
+      {
+        "path": "assets/photo-concrete.jpg",
+        "owner": "main-agent",
+        "reason": "generated color photo thumbnail"
+      },
+      {
+        "path": "assets/photo-still.jpg",
+        "owner": "main-agent",
+        "reason": "generated color photo thumbnail"
+      },
+      {
+        "path": "assets/photo-warm.jpg",
+        "owner": "main-agent",
+        "reason": "generated warm-color compatibility sample"
+      },
+      {
+        "path": "pages/hero-component.html",
+        "owner": "main-agent",
+        "reason": "added full-screen hero component page"
+      },
+      {
+        "path": "assets/hero-dusk.jpg",
+        "owner": "main-agent",
+        "reason": "generated hero background photograph"
+      },
+      {
+        "path": "assets/hero-city-dusk.jpg",
+        "owner": "main-agent",
+        "reason": "generated LANDIC-style dusk city hero image"
+      },
+      {
+        "path": "pages/hero-landic-component.html",
+        "owner": "main-agent",
+        "reason": "added LANDIC recruit hero replica page"
+      },
+      {
+        "path": "pages/section-albums.html",
+        "owner": "main-agent",
+        "reason": "added photo-first albums section page"
+      },
+      {
+        "path": "pages/section-notes.html",
+        "owner": "main-agent",
+        "reason": "added scattered article notes page"
+      },
+      {
+        "path": "pages/section-about.html",
+        "owner": "main-agent",
+        "reason": "merged manifesto into about and contact page"
+      },
+      {
+        "path": "pages/component-album-card.html",
+        "owner": "main-agent",
+        "reason": "extracted single album card for isolated preview"
+      },
+      {
+        "path": "pages/component-column-card.html",
+        "owner": "main-agent",
+        "reason": "extracted column row with image left and larger title"
+      },
+      {
+        "path": "pages/homepage.html",
+        "owner": "main-agent",
+        "reason": "assembled homepage from hero, album cards, column entries and footer"
+      },
+      {
+        "path": "pages/topbar-miux.html",
+        "owner": "main-agent",
+        "reason": "added madeinuxstudio top bar replica page from URL reference"
+      },
+      {
+        "path": "pages/topbar-miux-pc.html",
+        "owner": "main-agent",
+        "reason": "added PC top bar variant with real header logo path and inline nav items"
+      },
+      {
+        "path": "pages/topbar-miux.html",
+        "owner": "main-agent",
+        "reason": "replaced logo and menu arrow with exact paths from the live header markup"
+      },
+      {
+        "path": "pages/components-desktop.html",
+        "owner": "main-agent",
+        "reason": "extracted the top navigation into component kit section 10 with scoped styles"
+      },
+      {
+        "path": "pages/section-albums.html",
+        "owner": "main-agent",
+        "reason": "added the shared top navigation header with Photography marked current"
+      },
+      {
+        "path": "pages/section-notes.html",
+        "owner": "main-agent",
+        "reason": "added the shared top navigation header with Articles marked current"
+      },
+      {
+        "path": "pages/section-about.html",
+        "owner": "main-agent",
+        "reason": "added the shared top navigation header with About marked current"
+      }
+    ],
+    "sharedProjectShellContract": {
+      "applies": false,
+      "reason": "本项目只做页脚组件展示页，不包含站点级共用外壳或移动导航",
+      "mobileNavigation": {
+        "applies": false,
+        "reason": "页脚组件不涉及移动导航"
+      }
+    },
+    "expectedDispatches": [
+      {
+        "nodeId": "page-footer-component",
+        "packetType": "FreePagePacket",
+        "status": "completed",
+        "changedFiles": [
+          "pages/footer-component.html"
+        ],
+        "toolCallLedger": {
+          "source": "main-agent-runtime-trace",
+          "traceDigest": "6a1f84f40c6bc6e56d1fb7a8276a46bcc647288d41337c47eeded3aa94ff1f6f",
+          "todoWriteCalls": 0,
+          "previewCalls": 0,
+          "validationScriptCalls": 0,
+          "helperScriptWrites": 0
+        }
+      },
+      {
+        "nodeId": "page-footer-component-mobile",
+        "packetType": "FreePagePacket",
+        "status": "completed",
+        "changedFiles": [
+          "pages/footer-component-mobile.html"
+        ],
+        "toolCallLedger": {
+          "source": "main-agent-runtime-trace",
+          "traceDigest": "6a1f84f40c6bc6e56d1fb7a8276a46bcc647288d41337c47eeded3aa94ff1f6f",
+          "todoWriteCalls": 0,
+          "previewCalls": 0,
+          "validationScriptCalls": 0,
+          "helperScriptWrites": 0
+        }
+      },
+      {
+        "nodeId": "page-components-desktop",
+        "packetType": "ExistingEditPagePacket",
+        "status": "completed",
+        "changedFiles": [
+          "pages/components-desktop.html"
+        ],
+        "toolCallLedger": {
+          "source": "main-agent-runtime-trace",
+          "todoWriteCalls": 0,
+          "previewCalls": 0,
+          "validationScriptCalls": 0,
+          "helperScriptWrites": 0
+        }
+      },
+      {
+        "nodeId": "page-components-mobile",
+        "packetType": "ExistingEditPagePacket",
+        "status": "completed",
+        "changedFiles": [
+          "pages/components-mobile.html"
+        ],
+        "toolCallLedger": {
+          "source": "main-agent-runtime-trace",
+          "todoWriteCalls": 0,
+          "previewCalls": 0,
+          "validationScriptCalls": 0,
+          "helperScriptWrites": 0
+        }
+      },
+      {
+        "nodeId": "page-hero-component",
+        "packetType": "ExistingEditPagePacket",
+        "status": "completed",
+        "changedFiles": [
+          "pages/hero-component.html"
+        ],
+        "toolCallLedger": {
+          "source": "main-agent-runtime-trace",
+          "todoWriteCalls": 0,
+          "previewCalls": 0,
+          "validationScriptCalls": 0,
+          "helperScriptWrites": 0
+        }
+      },
+      {
+        "nodeId": "page-hero-landic-component",
+        "packetType": "ExistingEditPagePacket",
+        "status": "completed",
+        "changedFiles": [
+          "pages/hero-landic-component.html"
+        ],
+        "toolCallLedger": {
+          "source": "main-agent-runtime-trace",
+          "todoWriteCalls": 0,
+          "previewCalls": 0,
+          "validationScriptCalls": 0,
+          "helperScriptWrites": 0
+        }
+      },
+      {
+        "nodeId": "page-section-albums",
+        "packetType": "ExistingEditPagePacket",
+        "status": "completed",
+        "changedFiles": [
+          "pages/section-albums.html"
+        ],
+        "toolCallLedger": {
+          "source": "main-agent-runtime-trace",
+          "todoWriteCalls": 0,
+          "previewCalls": 0,
+          "validationScriptCalls": 0,
+          "helperScriptWrites": 0
+        }
+      },
+      {
+        "nodeId": "page-section-notes",
+        "packetType": "ExistingEditPagePacket",
+        "status": "completed",
+        "changedFiles": [
+          "pages/section-notes.html"
+        ],
+        "toolCallLedger": {
+          "source": "main-agent-runtime-trace",
+          "todoWriteCalls": 0,
+          "previewCalls": 0,
+          "validationScriptCalls": 0,
+          "helperScriptWrites": 0
+        }
+      },
+      {
+        "nodeId": "page-section-about",
+        "packetType": "ExistingEditPagePacket",
+        "status": "completed",
+        "changedFiles": [
+          "pages/section-about.html"
+        ],
+        "toolCallLedger": {
+          "source": "main-agent-runtime-trace",
+          "todoWriteCalls": 0,
+          "previewCalls": 0,
+          "validationScriptCalls": 0,
+          "helperScriptWrites": 0
+        }
+      },
+      {
+        "nodeId": "page-component-album-card",
+        "packetType": "ExistingEditPagePacket",
+        "status": "completed",
+        "changedFiles": [
+          "pages/component-album-card.html"
+        ],
+        "toolCallLedger": {
+          "source": "main-agent-runtime-trace",
+          "todoWriteCalls": 0,
+          "previewCalls": 0,
+          "validationScriptCalls": 0,
+          "helperScriptWrites": 0
+        }
+      },
+      {
+        "nodeId": "page-component-column-card",
+        "packetType": "ExistingEditPagePacket",
+        "status": "completed",
+        "changedFiles": [
+          "pages/component-column-card.html"
+        ],
+        "toolCallLedger": {
+          "source": "main-agent-runtime-trace",
+          "todoWriteCalls": 0,
+          "previewCalls": 0,
+          "validationScriptCalls": 0,
+          "helperScriptWrites": 0
+        }
+      },
+      {
+        "nodeId": "page-homepage",
+        "packetType": "ExistingEditPagePacket",
+        "status": "completed",
+        "changedFiles": [
+          "pages/homepage.html"
+        ],
+        "toolCallLedger": {
+          "source": "main-agent-runtime-trace",
+          "todoWriteCalls": 0,
+          "previewCalls": 0,
+          "validationScriptCalls": 0,
+          "helperScriptWrites": 0
+        }
+      },
+      {
+        "nodeId": "page-topbar-miux",
+        "packetType": "ExistingEditPagePacket",
+        "status": "completed",
+        "changedFiles": [
+          "pages/topbar-miux.html"
+        ],
+        "toolCallLedger": {
+          "source": "main-agent-runtime-trace",
+          "todoWriteCalls": 1,
+          "previewCalls": 0,
+          "validationScriptCalls": 0,
+          "helperScriptWrites": 0
+        }
+      },
+      {
+        "nodeId": "page-topbar-miux-pc",
+        "packetType": "ExistingEditPagePacket",
+        "status": "completed",
+        "changedFiles": [
+          "pages/topbar-miux-pc.html"
+        ],
+        "toolCallLedger": {
+          "source": "main-agent-runtime-trace",
+          "todoWriteCalls": 0,
+          "previewCalls": 0,
+          "validationScriptCalls": 0,
+          "helperScriptWrites": 0
+        }
+      }
+    ]
+  },
+  "designSource": {
+    "operatingMode": "free-explore",
+    "brandPrefix": "twilight",
+    "cssFilePath": "colors_and_type.css"
+  },
+  "pages": [
+    {
+      "nodeId": "page-footer-component",
+      "htmlSrc": "pages/footer-component.html",
+      "title": "页脚组件",
+      "deviceType": "desktop",
+      "viewportMode": "document-scroll",
+      "pageType": "showcase",
+      "allowedWritePaths": [
+        "pages/footer-component.html"
+      ],
+      "qualityRisks": [],
+      "supplementaryReads": []
+    },
+    {
+      "nodeId": "page-footer-component-mobile",
+      "htmlSrc": "pages/footer-component-mobile.html",
+      "title": "页脚组件 · 移动端",
+      "deviceType": "mobile",
+      "viewportMode": "document-scroll",
+      "pageType": "showcase",
+      "allowedWritePaths": [
+        "pages/footer-component-mobile.html"
+      ],
+      "qualityRisks": [],
+      "supplementaryReads": []
+    },
+    {
+      "nodeId": "page-components-desktop",
+      "htmlSrc": "pages/components-desktop.html",
+      "title": "组件库 · 桌面端",
+      "deviceType": "desktop",
+      "viewportMode": "document-scroll",
+      "pageType": "showcase",
+      "allowedWritePaths": [
+        "pages/components-desktop.html"
+      ],
+      "qualityRisks": [
+        "多分节长页面，需验证 1440 下无横向溢出",
+        "摄影网格 4 列与文章卡片双列在 1100px 以下需降级"
+      ],
+      "supplementaryReads": []
+    },
+    {
+      "nodeId": "page-components-mobile",
+      "htmlSrc": "pages/components-mobile.html",
+      "title": "组件库 · 移动端",
+      "deviceType": "mobile",
+      "viewportMode": "document-scroll",
+      "pageType": "showcase",
+      "allowedWritePaths": [
+        "pages/components-mobile.html"
+      ],
+      "qualityRisks": [
+        "标签横向滚动需限制在 480 宽内",
+        "表单与分页触控高度不小于 44px"
+      ],
+      "supplementaryReads": []
+    },
+    {
+      "nodeId": "page-hero-component",
+      "htmlSrc": "pages/hero-component.html",
+      "title": "首屏 Hero",
+      "deviceType": "desktop",
+      "viewportMode": "fixed",
+      "pageType": "showcase",
+      "allowedWritePaths": [
+        "pages/hero-component.html"
+      ],
+      "qualityRisks": [
+        "80vw×80vh 图片贴右下角，需验证 1440 下不产生滚动条",
+        "正体字标 12.6vw 两行排布，需确认 1440 下不横向溢出",
+        "字标与图片重叠区域依赖 mix-blend-mode: difference，需做降级"
+      ],
+      "supplementaryReads": []
+    },
+    {
+      "nodeId": "page-hero-landic-component",
+      "htmlSrc": "pages/hero-landic-component.html",
+      "title": "首屏 Hero · LANDIC 复刻",
+      "deviceType": "desktop",
+      "viewportMode": "fixed",
+      "pageType": "showcase",
+      "allowedWritePaths": [
+        "pages/hero-landic-component.html"
+      ],
+      "qualityRisks": [
+        "100vh 布局与 61.2% 影像带需验证 1440 下无溢出",
+        "左上 logo 与影像带间距需确认 900px 以下不重叠"
+      ],
+      "supplementaryReads": []
+    },
+    {
+      "nodeId": "page-section-albums",
+      "htmlSrc": "pages/section-albums.html",
+      "title": "相册",
+      "deviceType": "desktop",
+      "viewportMode": "document-scroll",
+      "pageType": "showcase",
+      "allowedWritePaths": [
+        "pages/section-albums.html"
+      ],
+      "qualityRisks": [
+        "四本相册在桌面用绝对定位错落排布，需确认 1440 下互不重叠",
+        "900px 以下需回落为宽度错落的竖排"
+      ],
+      "supplementaryReads": []
+    },
+    {
+      "nodeId": "page-section-notes",
+      "htmlSrc": "pages/section-notes.html",
+      "title": "专栏",
+      "deviceType": "desktop",
+      "viewportMode": "document-scroll",
+      "pageType": "showcase",
+      "allowedWritePaths": [
+        "pages/section-notes.html"
+      ],
+      "qualityRisks": [
+        "四条专栏按参考站排布：文字在上，方图 + 宽图在下",
+        "900px 以下左栏取消粘性，列表转为单列"
+      ],
+      "supplementaryReads": []
+    },
+    {
+      "nodeId": "page-section-about",
+      "htmlSrc": "pages/section-about.html",
+      "title": "关于",
+      "deviceType": "desktop",
+      "viewportMode": "document-scroll",
+      "pageType": "showcase",
+      "allowedWritePaths": [
+        "pages/section-about.html"
+      ],
+      "qualityRisks": [
+        "宣言并入关于后，标题与右侧小图需确认 1440 下不重叠",
+        "900px 以下小图转为文末竖排"
+      ],
+      "supplementaryReads": []
+    },
+    {
+      "nodeId": "page-component-album-card",
+      "htmlSrc": "pages/component-album-card.html",
+      "title": "相册卡",
+      "deviceType": "desktop",
+      "viewportMode": "single-screen",
+      "pageType": "component",
+      "allowedWritePaths": [
+        "pages/component-album-card.html"
+      ],
+      "qualityRisks": [
+        "单卡预览，需确认 1440 下左文右图比例与拼接不错位",
+        "900px 以下转为上图下文的竖排"
+      ],
+      "supplementaryReads": []
+    },
+    {
+      "nodeId": "page-component-column-card",
+      "htmlSrc": "pages/component-column-card.html",
+      "title": "专栏条目",
+      "deviceType": "desktop",
+      "viewportMode": "showcase",
+      "pageType": "component",
+      "allowedWritePaths": [
+        "pages/component-column-card.html"
+      ],
+      "qualityRisks": [
+        "图片在左、文字在右，标题 44px 上限",
+        "900px 以下转为图上文下"
+      ],
+      "supplementaryReads": []
+    },
+    {
+      "nodeId": "page-homepage",
+      "htmlSrc": "pages/homepage.html",
+      "title": "首页",
+      "deviceType": "desktop",
+      "viewportMode": "document-scroll",
+      "pageType": "showcase",
+      "allowedWritePaths": [
+        "pages/homepage.html"
+      ],
+      "qualityRisks": [
+        "首屏 + 三张相册卡 + 三条专栏 + 页脚需确认纵向节奏",
+        "990px 以下相册卡与专栏条目均转为图上文下"
+      ],
+      "supplementaryReads": []
+    },
+    {
+      "nodeId": "page-topbar-miux",
+      "htmlSrc": "pages/topbar-miux.html",
+      "title": "顶部栏 · MIUX 复刻",
+      "deviceType": "desktop",
+      "viewportMode": "document-scroll",
+      "pageType": "component",
+      "derivationType": "external-reference",
+      "referenceSource": "https://madeinuxstudio.com/works",
+      "allowedWritePaths": [
+        "pages/topbar-miux.html"
+      ],
+      "qualityRisks": [
+        "固定 84px 顶部栏与 158/84px 分格需在 1440 下无横向溢出",
+        "展开菜单为全屏浮层，需确认 Esc 与汉堡按钮都能关闭"
+      ],
+      "supplementaryReads": []
+    },
+    {
+      "nodeId": "page-topbar-miux-pc",
+      "htmlSrc": "pages/topbar-miux-pc.html",
+      "title": "顶部栏 · MIUX 复刻 · PC",
+      "deviceType": "desktop",
+      "viewportMode": "document-scroll",
+      "pageType": "component",
+      "derivationType": "external-reference",
+      "referenceSource": "https://madeinuxstudio.com/works",
+      "allowedWritePaths": [
+        "pages/topbar-miux-pc.html"
+      ],
+      "qualityRisks": [
+        "四项导航 171.56px 宽，需确认 1440 下不挤压 logo 与副标题",
+        "899px 以下导航转为第二行，需确认横向滚动条不出现"
+      ],
+      "supplementaryReads": []
+    }
+  ]
+}

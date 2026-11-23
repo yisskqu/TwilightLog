@@ -1,44 +1,95 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import ArticleCard from "../components/ArticleCard.astro";
 import AlbumCard from "../components/AlbumCard.astro";
-import {
-  getLatestAlbums,
-  getLatestArticles,
-  getRecommendations,
-} from "../lib/api";
+import HomeFooter from "../components/HomeFooter.astro";
+import { getHomeAlbums } from "../lib/api";
+import { imageSource } from "../lib/format";
 
-const [recommendationData, latestArticles, latestAlbums] = await Promise.all([
-  getRecommendations(12),
-  getLatestArticles(6),
-  getLatestAlbums(6),
-]);
+// Demo cards keep the home page intact when the API is unreachable at build time.
+const fallbackAlbums = [
+  {
+    index: "01",
+    tag: "城市",
+    name: "雨夜城市",
+    subtitle: "整夜不熄的灯",
+    desc: "雨、霓虹和湿地面，一年里最常走的几条街。",
+    href: "/photos",
+    img: "/images/hero-dusk.jpg",
+    alt: "雨夜里的城市街道",
+  },
+  {
+    index: "02",
+    tag: "海",
+    name: "海雾",
+    subtitle: "看不见的远方",
+    desc: "低云、灰海，和一条迟迟没有靠岸的船。",
+    href: "/photos",
+    img: "/images/photo-horizon.jpg",
+    alt: "海平线与低垂的云",
+  },
+  {
+    index: "03",
+    tag: "室内",
+    name: "室内光",
+    subtitle: "安静的一整个下午",
+    desc: "下午三点，光落在墙上，什么也没有发生。",
+    href: "/photos",
+    img: "/images/photo-warm.jpg",
+    alt: "窗帘与室内暖光",
+  },
+];
 
-const ARTICLE_TARGET = recommendationData.n1;
-const ALBUM_TARGET = recommendationData.n2;
-const recommendations = recommendationData.items;
+const homeAlbums = await getHomeAlbums();
 
-const articles = recommendations
-  .filter((item) => item.type === "article" && item.article)
-  .map((item) => item.article!)
-  .filter((article, index, list) => list.findIndex((entry) => entry.id === article.id) === index)
-  .slice(0, ARTICLE_TARGET);
+const albumsSection = {
+  title: homeAlbums?.title || "留下的光",
+  subtitle: homeAlbums?.subtitle ?? "",
+  description: homeAlbums?.description ?? "",
+};
 
-const albums = recommendations
-  .filter((item) => item.type === "album" && item.album)
-  .map((item) => item.album!)
-  .filter((album, index, list) => list.findIndex((entry) => entry.id === album.id) === index)
-  .slice(0, ALBUM_TARGET);
+const albums = homeAlbums
+  ? homeAlbums.items.map((item, i) => {
+      const album = item.album;
+      const image = imageSource(album.cover, "w1440");
+      return {
+        index: String(i + 1).padStart(2, "0"),
+        tag: album.column.name,
+        name: item.title || album.title,
+        subtitle: item.subtitle,
+        desc: item.description,
+        href: `/photos/${album.column.slug}/${album.slug}`,
+        img: image?.src ?? "/images/hero-dusk.jpg",
+        alt: item.title || album.title,
+      };
+    })
+  : fallbackAlbums;
 
-for (const article of latestArticles) {
-  if (articles.length >= ARTICLE_TARGET) break;
-  if (!articles.some((entry) => entry.id === article.id)) articles.push(article);
-}
+// count = 0 hides the whole album section.
+const showAlbums = albums.length > 0;
 
-for (const album of latestAlbums) {
-  if (albums.length >= ALBUM_TARGET) break;
-  if (!albums.some((entry) => entry.id === album.id)) albums.push(album);
-}
+const columns = [
+  {
+    name: "城市笔记",
+    desc: "雨、夜晚和街道的长期记录。",
+    href: "/articles",
+    img: "/images/photo-concrete.jpg",
+    alt: "雨后的混凝土墙面",
+  },
+  {
+    name: "摄影手记",
+    desc: "拍下之前和之后发生的事。",
+    href: "/articles",
+    img: "/images/photo-still.jpg",
+    alt: "室内静物与侧光",
+  },
+  {
+    name: "路上来信",
+    desc: "在移动中写下的短记。",
+    href: "/articles",
+    img: "/images/photo-horizon.jpg",
+    alt: "海平线与低垂的云",
+  },
+];
 
 const jsonLd = [
   {
@@ -61,84 +112,443 @@ const jsonLd = [
 ---
 
 <BaseLayout
+  bare
+  hideHeader
   title="TwilightLog"
   description="TwilightLog 暮光日志：记录黄昏之后的光。阅读技术、旅记与生活随想，浏览城市与自然的摄影作品。"
   jsonLd={jsonLd}
 >
-  <div class="wrap">
-    <section class="hero">
-      <div>
-        <p class="eyebrow">暮光日志 · 文章与摄影</p>
-        <h1 class="display">
-          记录黄昏<br />之后的<em>光</em>。
-        </h1>
-        <p class="lede">
-          一些关于技术、旅记与日常的慢思考，一些城市和自然里的光线。写作与摄影在这里并置，留给愿意停留片刻的人。
-        </p>
+  <div class="home">
+    <header class="home-hero">
+      <h1 class="hero-headline">
+        <img
+          src="/logo-TwilightLog.svg"
+          alt="TwilightLog"
+          width="640"
+          height="171"
+          loading="eager"
+          decoding="async"
+        />
+      </h1>
+      <figure class="hero-media">
+        <img
+          src="/images/hero-city-dusk.jpg"
+          alt="黄昏时分的城市河岸，远处是红白相间的瞭望塔，前景是模糊的背影"
+          width="1920"
+          height="1080"
+          loading="eager"
+          decoding="async"
+        />
+      </figure>
+    </header>
+
+    {
+      showAlbums ? (
+        <section class="home-section" aria-label={albumsSection.title}>
+          <h2 class="sr-only">{albumsSection.title}</h2>
+          <div class="sec-head sec-head-end">
+            <a class="sec-more" href="/photos">全部相册 →</a>
+          </div>
+          {albumsSection.subtitle ? <p class="sec-subtitle">{albumsSection.subtitle}</p> : null}
+          {albumsSection.description ? <p class="sec-desc">{albumsSection.description}</p> : null}
+
+          <div class="albums" data-album-stack>
+            {albums.map((album, i) => (
+              <AlbumCard
+                index={album.index}
+                tag={album.tag}
+                name={album.name}
+                subtitle={album.subtitle}
+                desc={album.desc}
+                href={album.href}
+                img={album.img}
+                alt={album.alt}
+                stackIndex={i}
+              />
+            ))}
+          </div>
+        </section>
+      ) : null
+    }
+
+    <section class="home-section" aria-label="专栏">
+      <h2 class="sr-only">专栏</h2>
+      <div class="sec-head sec-head-end">
+        <a class="sec-more" href="/articles">查看全部 →</a>
       </div>
-      <div class="hero-actions">
-        <a class="entry-card" href="/articles">
-          <span>
-            <strong>文章</strong>
-            <span>技术 · 旅记 · 生活</span>
-          </span>
-          <span class="arrow" aria-hidden="true">→</span>
-        </a>
-        <a class="entry-card" href="/photos">
-          <span>
-            <strong>摄影</strong>
-            <span>街拍 · 风光 · 城市</span>
-          </span>
-          <span class="arrow" aria-hidden="true">→</span>
-        </a>
-        <a class="entry-card" href="/search">
-          <span>
-            <strong>搜索</strong>
-            <span>按标签、日期与类型查找</span>
-          </span>
-          <span class="arrow" aria-hidden="true">→</span>
-        </a>
-      </div>
-      <div class="hero-note">
-        <span>更新不追热点，只记录值得留下的部分。</span>
-        <span>照片均经过压缩与元数据清理，原图不公开。</span>
+
+      <div class="col-cards">
+        {
+          columns.map((column) => (
+            <a class="col-card" href={column.href}>
+              <div class="col-media">
+                <img
+                  src={column.img}
+                  alt={column.alt}
+                  width="1920"
+                  height="1080"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div class="col-body">
+                <h3 class="col-title">{column.name}</h3>
+                <p class="col-desc">{column.desc}</p>
+                <span class="col-link">查看专栏 →</span>
+              </div>
+            </a>
+          ))
+        }
       </div>
     </section>
 
-    {
-      ARTICLE_TARGET > 0 && articles.length > 0 ? (
-        <section class="section">
-          <div class="section-head">
-            <h2>推荐文章</h2>
-            <a class="meta" href="/articles">
-              全部文章 →
-            </a>
-          </div>
-          <div class="card-grid">
-            {articles.map((article) => (
-              <ArticleCard article={article} reveal />
-            ))}
-          </div>
-        </section>
-      ) : null
-    }
-
-    {
-      ALBUM_TARGET > 0 && albums.length > 0 ? (
-        <section class="section">
-          <div class="section-head">
-            <h2>推荐相册</h2>
-            <a class="meta" href="/photos">
-              全部摄影 →
-            </a>
-          </div>
-          <div class="card-grid">
-            {albums.map((album) => (
-              <AlbumCard album={album} reveal />
-            ))}
-          </div>
-        </section>
-      ) : null
-    }
+    <HomeFooter />
   </div>
 </BaseLayout>
+
+<style>
+  .home {
+    --side: clamp(20px, 2.78vw, 40px);
+    color: #222222;
+    /* 让相册分割线的两侧延伸段到达视口边缘，同时不产生横向滚动。 */
+    overflow-x: clip;
+  }
+
+  .home a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .home a:hover,
+  .home a:focus-visible {
+    color: inherit;
+  }
+
+  .home :focus-visible {
+    outline: 2px solid #222222;
+    outline-offset: 3px;
+  }
+
+  /* ── 首屏（LANDIC 复刻，占满整屏） ── */
+
+  .home-hero {
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    min-height: 640px;
+    overflow: hidden;
+    background: #ffffff;
+  }
+
+  /* 左上：品牌字标 */
+  .hero-headline {
+    position: absolute;
+    top: 16.5%;
+    left: var(--side);
+    margin: 0;
+    line-height: 0;
+  }
+
+  .hero-headline img {
+    display: block;
+    width: clamp(240px, 33vw, 460px);
+    height: auto;
+  }
+
+  /* 中部：宽幅影像带 */
+  .hero-media {
+    position: absolute;
+    top: 31.2%;
+    left: var(--side);
+    right: var(--side);
+    height: 61.2%;
+    margin: 0;
+    overflow: hidden;
+    background: #cfd6d9;
+  }
+
+  .hero-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 26%;
+    transform: scale(1.08);
+    animation: hero-media-in 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .home-hero :focus-visible {
+    outline: 2px solid #222222;
+    outline-offset: 3px;
+  }
+
+  @keyframes hero-media-in {
+    from {
+      opacity: 0;
+      transform: scale(1.12);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+  }
+
+  @media (max-width: 900px) {
+    .hero-headline {
+      top: 14%;
+    }
+
+    .hero-headline img {
+      width: clamp(200px, 36vw, 300px);
+    }
+
+    .hero-media {
+      top: 28%;
+      height: 58%;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .home-hero {
+      min-height: 560px;
+    }
+
+    .hero-headline {
+      top: 13%;
+    }
+
+    .hero-headline img {
+      width: clamp(160px, 52vw, 220px);
+    }
+
+    .hero-media {
+      top: 26%;
+      height: 54%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-media img {
+      animation: none;
+    }
+  }
+
+  /* ── 区块公共 ── */
+
+  .home-section {
+    padding: 96px var(--side) 120px;
+  }
+
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .sec-head-end {
+    justify-content: flex-end;
+  }
+
+  .sec-more {
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: transparent;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 200ms ease;
+  }
+
+  .sec-more:hover,
+  .sec-more:focus-visible {
+    text-decoration-color: currentColor;
+  }
+
+  .sec-subtitle {
+    margin: 20px 0 0 12%;
+    font-family: var(--font-display);
+    font-size: clamp(18px, 1.6vw, 23px);
+    font-weight: 500;
+    line-height: 1.6;
+    letter-spacing: -0.02em;
+    color: rgba(34, 34, 34, 0.78);
+  }
+
+  .sec-desc {
+    max-width: 40em;
+    margin: 12px 0 0 12%;
+    font-size: 14px;
+    line-height: 2;
+    letter-spacing: 0.04em;
+    color: rgba(34, 34, 34, 0.68);
+  }
+
+  /* ── 相册卡 ── */
+
+  .albums {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 1116px;
+    margin: 56px auto 0;
+  }
+
+  /* ── 专栏条目 ── */
+
+  .col-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 56px;
+    max-width: 1240px;
+    margin: 56px auto 0;
+  }
+
+  .col-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(32px, 4vw, 64px);
+  }
+
+  .col-media {
+    aspect-ratio: 16 / 9;
+    border: 1px solid rgba(34, 34, 34, 0.14);
+    overflow: hidden;
+  }
+
+  .col-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .col-body {
+    min-width: 0;
+  }
+
+  .col-title {
+    margin: 0;
+    font-size: clamp(28px, 2.8vw, 40px);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: transparent;
+    text-underline-offset: 6px;
+    transition: text-decoration-color 200ms ease;
+  }
+
+  .col-desc {
+    margin: 14px 0 0;
+    font-size: 14px;
+    line-height: 1.8;
+    color: rgba(34, 34, 34, 0.68);
+  }
+
+  .col-link {
+    display: inline-block;
+    margin-top: 20px;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: transparent;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 200ms ease;
+  }
+
+  .col-card:hover .col-title,
+  .col-card:focus-visible .col-title,
+  .col-card:hover .col-link,
+  .col-card:focus-visible .col-link {
+    text-decoration-color: currentColor;
+  }
+
+  .col-card:hover .col-media,
+  .col-card:focus-visible .col-media {
+    filter: brightness(0.94);
+  }
+
+  /* ── 响应式 ── */
+
+  @media (max-width: 990px) {
+    .col-card {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+    }
+
+    .col-title {
+      font-size: clamp(28px, 7vw, 36px);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .home-section {
+      padding: 64px 20px 80px;
+    }
+
+    .albums {
+      margin-top: 40px;
+    }
+
+    .col-cards {
+      margin-top: 40px;
+    }
+  }
+</style>
+
+<script>
+  const stackQuery = window.matchMedia("(min-width: 991px) and (min-height: 690px)");
+
+  document.querySelectorAll<HTMLElement>("[data-album-stack]").forEach((stack) => {
+    const cards = Array.from(stack.querySelectorAll<HTMLElement>(":scope > .album"));
+    if (cards.length < 2) return;
+
+    const last = cards[cards.length - 1];
+    const applied = cards.map(() => 0);
+    let frame = 0;
+
+    const stickyTop = (card: HTMLElement) => Number.parseFloat(getComputedStyle(card).top) || 0;
+
+    const update = () => {
+      frame = 0;
+
+      if (!stackQuery.matches) {
+        cards.forEach((card, i) => {
+          if (applied[i] !== 0) {
+            card.style.transform = "";
+            applied[i] = 0;
+          }
+        });
+        return;
+      }
+
+      // 最后一张被容器底部截停时，让整组同步上移，保持与前面卡片的叠压距离
+      const deckOffset = Math.min(0, last.getBoundingClientRect().top - stickyTop(last));
+
+      cards.forEach((card, i) => {
+        if (card === last) return;
+
+        const baseTop = card.getBoundingClientRect().top - applied[i];
+        const released = Math.max(0, stickyTop(card) - baseTop);
+        const y = deckOffset + released;
+
+        if (Math.abs(y - applied[i]) < 0.5) return;
+        card.style.transform = y ? `translateY(${y}px)` : "";
+        applied[i] = y;
+      });
+    };
+
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    window.addEventListener("load", schedule);
+    update();
+  });
+</script>

@@ -7,8 +7,8 @@
       "version": 1,
       "createdAt": 1795096451636,
       "canvasData": {
-        "x": 0,
-        "y": 0,
+        "x": 504,
+        "y": -948,
         "group": 0,
         "layoutSnapshot": {
           "version": 1,
@@ -31,7 +31,7 @@
       "createdAt": 1795096637870,
       "canvasData": {
         "x": 0,
-        "y": 383,
+        "y": 1457,
         "naturalSize": {
           "width": 640,
           "height": 171
@@ -49,7 +49,7 @@
       "createdAt": 1795098674801,
       "canvasData": {
         "x": 480,
-        "y": 383,
+        "y": 1457,
         "naturalSize": {
           "width": 36,
           "height": 40
@@ -66,25 +66,392 @@
       "version": 1,
       "createdAt": 1795099510476,
       "canvasData": {
-        "x": 480,
-        "y": 0,
+        "x": 1140,
+        "y": -948,
         "group": 0,
         "layoutSnapshot": {
           "version": 1,
           "contentHeight": 981,
-          "viewportWidth": 1440,
+          "viewportWidth": 375,
           "sourceHash": "fnv1a-8cc215e9",
-          "measuredAt": 1795099641929
-        }
+          "measuredAt": 1795243663488
+        },
+        "deviceType": "mobile"
       },
       "devMetadata": {
         "htmlSrc": "pages/footer-component-mobile.html",
         "interactions": []
       }
+    },
+    {
+      "id": "page-components-desktop",
+      "title": "组件库 · 桌面端",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1795300000000,
+      "canvasData": {
+        "x": 2160,
+        "y": -948,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 4968,
+          "viewportWidth": 1440,
+          "sourceHash": "fnv1a-8a4375be",
+          "measuredAt": 1795272408898
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/components-desktop.html",
+        "interactions": []
+      }
+    },
+    {
+      "id": "page-components-mobile",
+      "title": "组件库 · 移动端",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1795300000001,
+      "canvasData": {
+        "x": 2640,
+        "y": -948,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 3815,
+          "viewportWidth": 1440,
+          "sourceHash": "fnv1a-88a087f9",
+          "measuredAt": 1795238472693
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/components-mobile.html",
+        "interactions": []
+      }
+    },
+    {
+      "id": "page-hero-landic-component",
+      "title": "首屏 Hero · LANDIC 复刻",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1795300000005,
+      "canvasData": {
+        "x": 24,
+        "y": -948,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 900,
+          "viewportWidth": 1440,
+          "sourceHash": "fnv1a-ff7ee924",
+          "measuredAt": 1795243663488
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/hero-landic-component.html",
+        "interactions": []
+      }
+    },
+    {
+      "id": "page-topbar-miux",
+      "title": "顶部栏 · MIUX 复刻",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1795300000016,
+      "canvasData": {
+        "x": 984,
+        "y": -948,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 140,
+          "viewportWidth": 1440,
+          "sourceHash": "fnv1a-24a73bcf",
+          "measuredAt": 1795271312754
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/topbar-miux.html",
+        "interactions": []
+      }
+    },
+    {
+      "id": "page-topbar-miux-pc",
+      "title": "顶部栏 · MIUX 复刻 · PC",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1795300000017,
+      "canvasData": {
+        "x": 984,
+        "y": -663,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 274,
+          "viewportWidth": 1440,
+          "sourceHash": "fnv1a-73568795",
+          "measuredAt": 1795272408898
+        },
+        "deviceType": "freeSize",
+        "windowSize": {
+          "width": 1440,
+          "height": 274
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/topbar-miux-pc.html",
+        "interactions": []
+      }
+    },
+    {
+      "id": "page-section-albums",
+      "title": "相册",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1795300000007,
+      "canvasData": {
+        "x": 1920,
+        "y": 1640,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 3169,
+          "viewportWidth": 1440,
+          "sourceHash": "fnv1a-16dcaabc",
+          "measuredAt": 1795272408898
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/section-albums.html",
+        "interactions": []
+      }
+    },
+    {
+      "id": "page-section-notes",
+      "title": "专栏",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1795300000009,
+      "canvasData": {
+        "x": 2400,
+        "y": 2200,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 1992,
+          "viewportWidth": 1440,
+          "sourceHash": "fnv1a-bfc7b597",
+          "measuredAt": 1795272408898
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/section-notes.html",
+        "interactions": []
+      }
+    },
+    {
+      "id": "page-section-about",
+      "title": "关于",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1795300000010,
+      "canvasData": {
+        "x": 2400,
+        "y": 2148,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 912,
+          "viewportWidth": 1440,
+          "sourceHash": "fnv1a-92e82865",
+          "measuredAt": 1795272408898
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/section-about.html",
+        "interactions": []
+      }
+    },
+    {
+      "id": "page-component-album-card",
+      "title": "相册卡",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1795300000011,
+      "canvasData": {
+        "x": 24,
+        "y": -624,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 893,
+          "viewportWidth": 1440,
+          "sourceHash": "fnv1a-c7a6b4ca",
+          "measuredAt": 1795247309266
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/component-album-card.html",
+        "interactions": []
+      }
+    },
+    {
+      "id": "page-component-column-card",
+      "title": "专栏条目",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1795300000013,
+      "canvasData": {
+        "x": 504,
+        "y": -624,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 723,
+          "viewportWidth": 1440,
+          "sourceHash": "fnv1a-5d6281fb",
+          "measuredAt": 1795249754643
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/component-column-card.html",
+        "interactions": []
+      }
+    },
+    {
+      "id": "page-homepage",
+      "title": "首页",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1795300000014,
+      "canvasData": {
+        "x": -756,
+        "y": -805.5,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 4961,
+          "viewportWidth": 1440,
+          "sourceHash": "fnv1a-d3d25496",
+          "measuredAt": 1795250608030
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/homepage.html",
+        "interactions": []
+      }
+    },
+    {
+      "id": "image-003",
+      "title": "组件配图 · 海平线",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1795237692394,
+      "canvasData": {
+        "x": 960,
+        "y": 1457,
+        "naturalSize": {
+          "width": 2240,
+          "height": 1680
+        }
+      },
+      "devMetadata": {
+        "imageSrc": "assets/photo-horizon.jpg"
+      }
+    },
+    {
+      "id": "image-004",
+      "title": "组件配图 · 斜光",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1795237692395,
+      "canvasData": {
+        "x": 1440,
+        "y": 1457,
+        "naturalSize": {
+          "width": 1920,
+          "height": 1920
+        }
+      },
+      "devMetadata": {
+        "imageSrc": "assets/photo-concrete.jpg"
+      }
+    },
+    {
+      "id": "image-005",
+      "title": "组件配图 · 静物",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1795237692396,
+      "canvasData": {
+        "x": 1920,
+        "y": 1164,
+        "naturalSize": {
+          "width": 2240,
+          "height": 1680
+        }
+      },
+      "devMetadata": {
+        "imageSrc": "assets/photo-still.jpg"
+      }
+    },
+    {
+      "id": "image-006",
+      "title": "组件配图 · 暖光",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1795238355651,
+      "canvasData": {
+        "x": 2400,
+        "y": 1164,
+        "naturalSize": {
+          "width": 1920,
+          "height": 1920
+        }
+      },
+      "devMetadata": {
+        "imageSrc": "assets/photo-warm.jpg"
+      }
+    },
+    {
+      "id": "image-007",
+      "title": "首屏配图 · 雨夜街拍",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1795240516153,
+      "canvasData": {
+        "x": -480,
+        "y": 1368,
+        "naturalSize": {
+          "width": 2560,
+          "height": 1440
+        }
+      },
+      "devMetadata": {
+        "imageSrc": "assets/hero-dusk.jpg"
+      }
+    },
+    {
+      "id": "image-009",
+      "title": "首屏复刻 · 黄昏城市",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1795300000006,
+      "canvasData": {
+        "x": 2880,
+        "y": 1457,
+        "naturalSize": {
+          "width": 2560,
+          "height": 1440
+        }
+      },
+      "devMetadata": {
+        "imageSrc": "assets/hero-city-dusk.jpg"
+      }
     }
   ],
   "config": {
-    "autoLayout": true,
+    "autoLayout": false,
     "deviceType": "desktop",
     "projectName": "TwilightLog 页脚组件",
     "visualEditorEnabled": true

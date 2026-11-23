@@ -1,0 +1,315 @@
+---
+const footerNav = [
+  { index: "01.", label: "首页", href: "/" },
+  { index: "02.", label: "文章", href: "/articles" },
+  { index: "03.", label: "摄影", href: "/photos" },
+  { index: "04.", label: "搜索", href: "/search" },
+  { index: "05.", label: "关于", href: "/about" },
+];
+---
+
+<footer class="footer" id="site-footer">
+  <div class="footer-top">
+    <nav class="footer-nav" aria-label="页脚导航">
+      {
+        footerNav.map((item) => (
+          <a href={item.href}>
+            <span class="footer-idx">{item.index}</span>
+            <span class="footer-lbl">{item.label}</span>
+          </a>
+        ))
+      }
+    </nav>
+    <div class="footer-brand">
+      <img
+        src="/logo-TwilightLog.svg"
+        alt="TwilightLog"
+        width="640"
+        height="171"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <section class="footer-cell" aria-label="联络">
+      <h2 class="footer-label"><span class="footer-dot" aria-hidden="true"></span>联络</h2>
+      <a class="footer-mail" href="mailto:hello@twilightlog.com">hello@twilightlog.com</a>
+    </section>
+
+    <section class="footer-cell" aria-label="关注">
+      <h2 class="footer-label"><span class="footer-dot" aria-hidden="true"></span>关注</h2>
+      <div class="footer-follow">
+        <a href="https://github.com/yisskqu/TwilightLog" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </section>
+
+    <section class="footer-cell footer-other" aria-label="其他">
+      <h2 class="footer-label"><span class="footer-dot" aria-hidden="true"></span>其他</h2>
+      <div class="footer-other-body">
+        <span class="footer-copy">© {new Date().getFullYear()} TwilightLog</span>
+        <div class="footer-beian">
+          <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">吉ICP备2026007165号-1</a>
+          <a
+            class="footer-police"
+            href="https://beian.mps.gov.cn/#/query/webSearch?code=33011002020165"
+            target="_blank"
+            rel="noopener"
+          >
+            <img src="/icon-police-badge.png" alt="" aria-hidden="true" width="14" height="16" />
+            浙公网安备33011002020165号
+          </a>
+        </div>
+      </div>
+    </section>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100svh;
+    margin-top: 96px;
+    background: #f5f7fa;
+    color: #14161a;
+    border-top: 1px solid rgba(20, 22, 26, 0.1);
+  }
+
+  .footer a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .footer-top {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    flex: 1 1 auto;
+  }
+
+  .footer-nav {
+    display: grid;
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+    border-right: 1px solid rgba(20, 22, 26, 0.1);
+  }
+
+  .footer-nav a {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 0 16px 0 80px;
+  }
+
+  .footer-nav a + a {
+    border-top: 1px solid rgba(20, 22, 26, 0.1);
+  }
+
+  .footer-idx {
+    flex: none;
+    font-size: 20px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: rgba(20, 22, 26, 0.65);
+  }
+
+  .footer-lbl {
+    position: relative;
+    font-size: 25px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  /* 悬停时下划线从左向右展开；移开时切换收线原点，改从右向左收起，视觉上即从左向右消失。 */
+  .footer-lbl::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: -4px;
+    left: 0;
+    height: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 260ms ease;
+  }
+
+  .footer-nav a:hover .footer-lbl::after,
+  .footer-nav a:focus-visible .footer-lbl::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .footer-lbl::after {
+      transition: none;
+    }
+  }
+
+  .footer-brand {
+    grid-column: 2 / 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .footer-brand img {
+    display: block;
+    width: 480px;
+    max-width: 82%;
+    height: auto;
+  }
+
+  .footer-bottom {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid rgba(20, 22, 26, 0.1);
+  }
+
+  .footer-cell {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 200px;
+    padding: 28px 24px;
+  }
+
+  .footer-cell + .footer-cell {
+    border-left: 1px solid rgba(20, 22, 26, 0.1);
+  }
+
+  .footer-cell:nth-child(2) {
+    grid-column: 2;
+  }
+
+  .footer-other {
+    grid-column: 3 / 5;
+  }
+
+  .footer-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(20, 22, 26, 0.65);
+  }
+
+  .footer-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: currentColor;
+  }
+
+  .footer-mail {
+    font-size: 19px;
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: transparent;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 200ms ease;
+  }
+
+  .footer-mail:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .footer-follow a {
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 2.2;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: transparent;
+    text-underline-offset: 4px;
+  }
+
+  .footer-follow a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .footer-other-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .footer-copy {
+    font-size: 15px;
+    color: rgba(20, 22, 26, 0.65);
+  }
+
+  .footer-beian {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 18px;
+    font-size: 12px;
+    color: rgba(20, 22, 26, 0.65);
+  }
+
+  .footer-beian a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: transparent;
+    text-underline-offset: 4px;
+  }
+
+  .footer-beian a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .footer-beian img {
+    display: block;
+    width: 14px;
+    height: 16px;
+  }
+
+  @media (max-width: 990px) {
+    .footer-brand img {
+      width: 320px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .footer-top {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .footer-nav {
+      height: auto;
+      border-right: 0;
+    }
+
+    .footer-nav a {
+      min-height: 56px;
+      border-top: 1px solid rgba(20, 22, 26, 0.1);
+    }
+
+    .footer-brand {
+      grid-column: 1;
+      padding: 40px 20px;
+    }
+
+    .footer-bottom {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .footer-cell,
+    .footer-cell:nth-child(2),
+    .footer-other {
+      grid-column: 1;
+      min-height: 0;
+      border-left: 0;
+      border-top: 1px solid rgba(20, 22, 26, 0.1);
+    }
+  }
+</style>
