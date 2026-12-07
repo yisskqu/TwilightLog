@@ -17,8 +17,8 @@ interface Props {
   /** 供客户端排序使用的元数据。 */
   sortDate?: number;
   sortCount?: number;
-  /** split：左右分栏；overlay：满幅影像 + 文字叠加；magazine：横向写真卡片。 */
-  variant?: "split" | "overlay" | "magazine";
+  /** split：首页左右分栏叠压卡；magazine：摄影总览左图右文写真卡。 */
+  variant?: "split" | "magazine";
   /** magazine 变体的补充信息，例如拍摄日期、照片数量。 */
   meta?: string[];
   /** 滚动显现（复用 BaseLayout 的 .reveal 观察器）。 */
@@ -53,7 +53,6 @@ const {
     "album",
     {
       "album--static": !sticky,
-      "album--overlay": variant === "overlay" || variant === "magazine",
       "album--magazine": variant === "magazine",
       reveal,
     },
@@ -100,28 +99,24 @@ const {
 </article>
 
 <style>
-  /* 参考 j-cat：左 51% 文字区 / 右 49% 满幅影像，卡片与页面同底色，无卡片容器感 */
+  /* ── split（首页左右分栏叠压卡） ── */
+
   .album {
     display: grid;
     grid-template-columns: 51% minmax(0, 1fr);
-    background: #ffffff;
-    border-top: 1px solid #000000;
+    background: var(--paper);
+    border-top: 1px solid var(--ink);
   }
 
-  .album:last-child {
-    border-bottom: 1px solid #000000;
-  }
-
-  /* 筛选后由脚本标记当前可见的最后一张，保证收尾黑线存在。 */
+  .album:last-child,
   .album[data-filter-last] {
-    border-bottom: 1px solid #000000;
+    border-bottom: 1px solid var(--ink);
   }
 
   .album[hidden] {
     display: none;
   }
 
-  /* 桌面端固定 2:1 长宽比，影像随卡片高度铺满。 */
   @media (min-width: 991px) {
     .album {
       position: relative;
@@ -133,25 +128,23 @@ const {
       height: 100%;
     }
 
-    /* 间隔线向画布两侧延伸，卡片内的线段保持黑色，延伸段为灰色。 */
+    /* 间隔线向画布两侧延伸：卡内保持深墨线，延伸段使用全站发丝线。 */
     .album::before,
     .album::after {
       content: "";
       position: absolute;
-      /* 绝对定位以卡片内边距盒为基准，外扩 1px 才能与卡片边框线对齐。 */
       top: -1px;
       bottom: -1px;
       width: 100vw;
-      border-top: 1px solid #b9bdbd;
+      border-top: 1px solid var(--line-soft);
       pointer-events: none;
     }
 
-    /* 相邻卡片共用上边线，底部延伸只留给最后一张，避免出现两条线。 */
     .album:last-child::before,
     .album:last-child::after,
     .album[data-filter-last]::before,
     .album[data-filter-last]::after {
-      border-bottom: 1px solid #b9bdbd;
+      border-bottom: 1px solid var(--line-soft);
     }
 
     .album::before {
@@ -163,10 +156,6 @@ const {
     }
   }
 
-  /*
-   * 叠压：每张卡片按序号递增吸顶，下一张滚上来时上一张露出顶部信息条。
-   * 最后一张到达吸顶位置后，由列表页脚本把整组一起上移，避免它继续盖住前几张。
-   */
   @media (min-width: 991px) and (min-height: 690px) {
     .album:not(.album--static) {
       position: sticky;
@@ -191,23 +180,33 @@ const {
     flex: none;
     width: 36px;
     margin-left: -36px;
+    font-family: var(--font-mono);
     font-size: 12px;
-    letter-spacing: 0.05em;
-    color: #1b1b1b;
+    letter-spacing: 0.06em;
+    color: var(--muted);
     font-variant-numeric: tabular-nums;
+  }
+
+  .album-name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    color: var(--ink);
   }
 
   .album-tag {
     margin-left: auto;
-    padding: 3px 6px;
-    border: 1px solid #dadada;
+    padding: 3px 8px;
+    border: 1px solid var(--line-soft);
     font-size: 11px;
     line-height: 1.2;
     letter-spacing: 0.04em;
-    color: #1b1b1b;
+    color: var(--muted);
   }
 
-  /* 副标题与简介垂直居中在头部与按钮之间，对应参考图里的文字位置 */
   .album-main {
     display: flex;
     flex: 1;
@@ -223,38 +222,22 @@ const {
     margin: 0;
     font-family: var(--font-display);
     font-size: 18px;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1.5;
-    letter-spacing: -0.03em;
-    color: #1b1b1b;
-  }
-
-  .album-name {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 21px;
-    font-weight: 700;
-    line-height: 1.1;
-    letter-spacing: 0.02em;
-    color: #1b1b1b;
-  }
-
-  /* split 卡片整块可点：把链接的命中区域拉伸到整张卡片。 */
-  .album:not(.album--overlay) .album-link::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 2;
+    color: var(--ink);
   }
 
   .album-desc {
     max-width: 32em;
     margin: 0;
     font-size: 14px;
-    font-weight: 500;
     line-height: 1.9;
-    letter-spacing: 0.04em;
-    color: #1b1b1b;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+  }
+
+  .album-meta {
+    display: none;
   }
 
   .album-link {
@@ -263,29 +246,33 @@ const {
     align-self: flex-end;
     gap: 8px;
     padding: 8px 12px 8px 16px;
-    border: 1px solid rgba(27, 27, 27, 0.32);
+    border: 1px solid var(--line-strong);
     border-radius: 0;
     font-size: 12px;
     letter-spacing: 0.04em;
-    color: #1b1b1b;
+    color: var(--ink);
     text-decoration: none;
+  }
+
+  /* split 卡片整块可点：把链接命中区域拉伸到整张卡片。 */
+  .album:not(.album--magazine) .album-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
   }
 
   .album-link-text {
     position: relative;
   }
 
-  /*
-   * 悬停时下划线从左向右展开；移开时切换收线原点，改从右向左收起，
-   * 视觉上即从左向右消失。
-   */
   .album-link-text::after {
     content: "";
     position: absolute;
     right: 0;
     bottom: -3px;
     left: 0;
-    height: 2px;
+    height: 1.5px;
     background: currentColor;
     transform: scaleX(0);
     transform-origin: right center;
@@ -298,16 +285,11 @@ const {
     transform-origin: left center;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .album-link-text::after {
-      transition: none;
-    }
-  }
-
   .album-media {
     aspect-ratio: 1 / 1.05;
     min-height: 0;
     overflow: hidden;
+    background: var(--surface-soft);
   }
 
   .album-media img {
@@ -331,14 +313,6 @@ const {
     .album-index {
       width: 24px;
       margin-left: -24px;
-    }
-
-    .album-name {
-      font-size: 21px;
-    }
-
-    .album-subtitle {
-      font-size: 18px;
     }
 
     .album-main {
@@ -369,161 +343,35 @@ const {
     }
   }
 
-  /* ── overlay 变体：满幅影像 + 底部文字叠加 ── */
-
-  .album--overlay,
-  .album--overlay:last-child,
-  .album--overlay[data-filter-last] {
-    display: block;
-    aspect-ratio: 16 / 9;
-    height: auto;
-    border: 0;
-    background: #141414;
-    overflow: hidden;
-  }
-
-  .album.album--overlay {
-    position: relative;
-  }
-
-  .album--overlay::before,
-  .album--overlay::after {
-    display: none;
-  }
-
-  .album--overlay .album-media {
-    position: absolute;
-    inset: 0;
-    aspect-ratio: auto;
-    height: auto;
-  }
-
-  .album--overlay .album-media::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      to top,
-      rgba(10, 10, 10, 0.78) 0%,
-      rgba(10, 10, 10, 0.28) 42%,
-      rgba(10, 10, 10, 0) 72%
-    );
-  }
-
-  .album--overlay .album-media img {
-    transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .album--overlay:hover .album-media img {
-    transform: scale(1.04);
-  }
-
-  .album--overlay .album-info {
-    position: absolute;
-    inset: auto 0 0 0;
-    z-index: 1;
-    padding: clamp(24px, 3.4vw, 48px);
-    color: #ffffff;
-    background: transparent;
-  }
-
-  .album--overlay .album-topline {
-    align-items: baseline;
-    gap: 14px;
-  }
-
-  .album--overlay .album-index {
-    width: auto;
-    margin-left: 0;
-    color: rgba(255, 255, 255, 0.65);
-  }
-
-  .album--overlay .album-name {
-    margin-left: 0;
-    font-size: clamp(26px, 2.6vw, 38px);
-    color: #ffffff;
-  }
-
-  .album--overlay .album-tag {
-    border-color: rgba(255, 255, 255, 0.4);
-    color: #ffffff;
-  }
-
-  .album--overlay .album-main {
-    flex: none;
-    gap: 8px;
-    padding: 14px 0 18px;
-  }
-
-  .album--overlay .album-subtitle {
-    font-size: 17px;
-    color: rgba(255, 255, 255, 0.9);
-  }
-
-  .album--overlay .album-desc {
-    max-width: 48em;
-    font-size: 13px;
-    color: rgba(255, 255, 255, 0.72);
-  }
-
-  .album--overlay .album-link {
-    align-self: flex-end;
-    border-color: rgba(255, 255, 255, 0.45);
-    color: #ffffff;
-  }
-
-  .album--overlay .album-link:hover,
-  .album--overlay .album-link:focus-visible {
-    border-color: #ffffff;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .album--overlay .album-media img,
-    .album--overlay:hover .album-media img {
-      transition: none;
-      transform: none;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .album--overlay {
-      aspect-ratio: 4 / 3;
-    }
-
-    .album--overlay .album-info {
-      padding: 20px;
-    }
-
-    .album--overlay .album-name {
-      font-size: 24px;
-    }
-
-    .album--overlay .album-desc {
-      font-size: 12px;
-    }
-  }
-
-  /* ── magazine：左图右文的横向写真卡片 ── */
+  /* ── magazine（摄影总览左图右文写真卡，统一 1px 发丝线与全站色板） ── */
 
   .album--magazine,
   .album--magazine:last-child,
   .album--magazine[data-filter-last] {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 410px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
     align-items: stretch;
     aspect-ratio: auto;
     height: auto;
-    padding: 26px 12px;
-    border: 2px solid rgba(26, 30, 32, 0.14);
-    background: transparent;
+    padding: 20px;
+    border: 1px solid var(--line-soft);
+    background: var(--paper);
     overflow: hidden;
-    transition: border-color 300ms ease;
+    transition:
+      border-color 280ms ease,
+      background-color 280ms ease;
+  }
+
+  .album--magazine::before,
+  .album--magazine::after {
+    display: none;
   }
 
   .album--magazine:hover,
   .album--magazine:focus-within {
-    border-color: rgba(26, 30, 32, 0.26);
+    border-color: var(--line-strong);
+    background: var(--accent-wash);
   }
 
   .album-hit {
@@ -533,51 +381,36 @@ const {
   }
 
   .album-hit:focus-visible {
-    outline: 2px solid #6d838c;
-    outline-offset: -6px;
+    outline: 2px solid var(--ink);
+    outline-offset: -4px;
   }
 
   .album--magazine .album-media {
-    position: relative;
-    inset: auto;
     order: 1;
     align-self: center;
     aspect-ratio: 4 / 3;
     height: auto;
-    overflow: hidden;
-    background: #e9eded;
-  }
-
-  /* 去掉 overlay 变体的暗部渐变，让影像保持清透。 */
-  .album--magazine .album-media::after {
-    display: none;
+    background: var(--surface-soft);
   }
 
   .album--magazine .album-media img {
-    filter: saturate(0.8) contrast(1.03) brightness(1.01);
-    transition: filter 700ms ease;
+    filter: saturate(0.84) contrast(1.03);
+    transition: filter 600ms ease;
   }
 
   .album--magazine:hover .album-media img,
   .album--magazine:focus-within .album-media img {
-    transform: none;
     filter: saturate(1) contrast(1.03);
   }
 
   .album--magazine .album-info {
-    position: static;
-    inset: auto;
     order: 2;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 16px;
-    /* 文字在图片与右边框之间左右居中。 */
-    padding: 8px 0;
-    text-align: center;
-    border-top: 0;
-    background: transparent;
-    color: #202528;
+    gap: 12px;
+    padding: 8px 10px 8px 24px;
+    color: var(--ink);
   }
 
   .album--magazine .album-topline {
@@ -585,61 +418,22 @@ const {
     order: 1;
   }
 
-  /* 杂志卡片不显示序号与右上角标签。 */
   .album--magazine .album-index,
-  .album--magazine .album-tag {
+  .album--magazine .album-tag,
+  .album--magazine .album-link {
     display: none;
-  }
-
-  /* 编号与标签之间的细线，把一行题注切成刊头式的两栏。 */
-  .album--magazine .album-topline::after {
-    display: none;
-  }
-
-  .album--magazine .album-index {
-    grid-area: index;
-    width: auto;
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.16em;
-    color: rgba(32, 37, 40, 0.4);
-  }
-
-  .album--magazine .album-tag {
-    grid-area: tag;
-    justify-self: end;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    font-family: var(--font-mono);
-    font-size: 10px;
-    line-height: 1;
-    letter-spacing: 0.24em;
-    color: #6d838c;
   }
 
   .album--magazine .album-name {
-    grid-area: name;
-    margin: 0;
-    font-family: var(--font-display);
     font-size: clamp(19px, 1.55vw, 22px);
-    font-weight: 700;
-    line-height: 1.3;
-    letter-spacing: -0.01em;
+    line-height: 1.35;
     text-wrap: balance;
-    color: #202528;
-    transition: color 300ms ease;
-  }
-
-  /* 整张卡片可点，标题只做颜色反馈。 */
-  .album--magazine .album-name::after {
-    display: none;
+    transition: color 240ms ease;
   }
 
   .album--magazine:hover .album-name,
   .album--magazine:focus-within .album-name {
-    color: #6d838c;
+    color: var(--accent);
   }
 
   .album--magazine .album-main {
@@ -648,17 +442,12 @@ const {
 
   .album--magazine .album-subtitle {
     order: 2;
-    margin: 0;
     font-family: var(--font-sans);
     font-size: 13px;
     font-weight: 400;
     line-height: 1.6;
-    letter-spacing: 0.1em;
-    color: rgba(32, 37, 40, 0.5);
-  }
-
-  .album-meta {
-    display: none;
+    letter-spacing: 0.06em;
+    color: var(--muted);
   }
 
   .album--magazine .album-meta {
@@ -666,12 +455,11 @@ const {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    margin-top: 2px;
     font-family: var(--font-mono);
-    font-size: 10px;
-    line-height: 1.6;
-    letter-spacing: 0.1em;
-    color: rgba(32, 37, 40, 0.5);
+    font-size: 11px;
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+    color: var(--muted);
   }
 
   .album--magazine .album-desc {
@@ -680,25 +468,16 @@ const {
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    margin: 0;
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1.7;
-    color: rgba(32, 37, 40, 0.5);
-  }
-
-  .album--magazine .album-link {
-    display: none;
+    color: var(--muted);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .album--magazine {
+    .album-link-text::after,
+    .album--magazine,
+    .album--magazine .album-media img {
       transition: none;
-    }
-
-    .album--magazine .album-media img,
-    .album--magazine:hover .album-media img {
-      transition: none;
-      transform: none;
     }
   }
 
@@ -707,21 +486,16 @@ const {
     .album--magazine:last-child,
     .album--magazine[data-filter-last] {
       grid-template-columns: minmax(0, 1fr);
-      padding: 10px;
-    }
-
-    .album--magazine .album-media {
-      aspect-ratio: 4 / 3;
+      padding: 14px;
     }
 
     .album--magazine .album-info {
       justify-content: flex-start;
-      padding: 16px 4px 6px;
-      text-align: left;
+      padding: 16px 4px 4px;
     }
 
     .album--magazine .album-name {
-      font-size: 24px;
+      font-size: 22px;
     }
   }
 </style>

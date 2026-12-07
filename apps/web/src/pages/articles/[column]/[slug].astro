@@ -73,7 +73,6 @@ const jsonLd = {
 ---
 
 <BaseLayout
-  home
   title={detail.title}
   description={detail.summary}
   canonical={canonical}
@@ -157,20 +156,20 @@ const jsonLd = {
 
     <nav class="article-nav reveal" aria-label="上下篇" style="--reveal-delay: 80ms">
       {
-        newer ? (
-          <a href={`/articles/${newer.column.slug}/${newer.slug}`}>
-            <span>较新一篇</span>
-            {newer.title}
+        older ? (
+          <a href={`/articles/${older.column.slug}/${older.slug}`}>
+            <span>较早一篇</span>
+            {older.title}
           </a>
         ) : (
           <span />
         )
       }
       {
-        older ? (
-          <a href={`/articles/${older.column.slug}/${older.slug}`}>
-            <span>较早一篇</span>
-            {older.title}
+        newer ? (
+          <a href={`/articles/${newer.column.slug}/${newer.slug}`}>
+            <span>较新一篇</span>
+            {newer.title}
           </a>
         ) : (
           <span />
@@ -204,11 +203,10 @@ const jsonLd = {
   if (blocks.length > 0) {
     void (async () => {
       const { default: mermaid } = await import("mermaid");
-      const dark = document.documentElement.dataset.theme === "dark";
       mermaid.initialize({
         startOnLoad: false,
         securityLevel: "strict",
-        theme: dark ? "dark" : "neutral",
+        theme: "neutral",
       });
       blocks.forEach(async (block, index) => {
         const source = block.querySelector("code")?.textContent ?? "";

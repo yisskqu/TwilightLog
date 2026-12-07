@@ -20,6 +20,11 @@ export default defineConfig({
     port: 4321,
   },
   vite: {
+    build: {
+      // Mermaid 仅在文章包含 `.mermaid-block` 时通过 dynamic import() 按需加载，
+      // 不会进入首屏主包，适当放宽告警阈值避免误报。
+      chunkSizeWarningLimit: 700,
+    },
     server: {
       proxy: {
         "/api": apiOrigin,

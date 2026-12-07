@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ColumnCard from "../../components/ColumnCard.astro";
+import ArchiveFilterBar from "../../components/ArchiveFilterBar.astro";
 import { listArticleColumns } from "../../lib/api";
 
 const columns = await listArticleColumns();
@@ -37,7 +38,7 @@ const jsonLd = {
 ---
 
 <BaseLayout
-  home
+  footer="full"
   title="文章"
   description="TwilightLog 的文章专栏：技术笔记、旅记与生活随想。"
   jsonLd={jsonLd}
@@ -58,61 +59,20 @@ const jsonLd = {
 
     {
       columns.items.length > 0 ? (
-        <div class="filter-bar index-rail reveal" data-column-filter style="--reveal-delay: 120ms">
-          <div class="filter-row filter-row-search">
-            <div class="field grow search-field">
-              <label for="column-q">搜索</label>
-              <input
-                id="column-q"
-                type="search"
-                placeholder="专栏名称、简介或标签"
-                autocomplete="off"
-                data-filter-q
-              />
-            </div>
-            <div class="search-actions">
-              <button type="button" class="search-action" data-column-reset>重置</button>
-            </div>
-            <div class="field filter-sort search-sort">
-              <label for="column-sort">排序</label>
-              <div class="select-wrap">
-                <select id="column-sort" data-filter-sort>
-                  <option value="updated">更新时间 · 最新</option>
-                  <option value="oldest">更新时间 · 最早</option>
-                  <option value="count">文章数量 · 最多</option>
-                  <option value="name">名称 · A→Z</option>
-                </select>
-              </div>
-            </div>
-          </div>
-          {filterTags.length > 0 ? (
-            <div class="filter-row rail-tags">
-              <div class="field grow">
-                <span class="rail-label">标签</span>
-                <div class="tag-picker" role="group" aria-label="按标签筛选">
-                  <button
-                    type="button"
-                    class="tag-toggle"
-                    data-filter-tag="*"
-                    aria-pressed="true"
-                  >
-                    全部
-                  </button>
-                  {filterTags.map((tag) => (
-                    <button
-                      type="button"
-                      class="tag-toggle"
-                      data-filter-tag={tag}
-                      aria-pressed="false"
-                    >
-                      {tag}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          ) : null}
-        </div>
+        <ArchiveFilterBar
+          mode="column"
+          class="index-rail reveal"
+          searchId="column-q"
+          searchPlaceholder="专栏名称、简介或标签"
+          sortId="column-sort"
+          sortOptions={[
+            { value: "updated", label: "更新时间 · 最新" },
+            { value: "oldest", label: "更新时间 · 最早" },
+            { value: "count", label: "文章数量 · 最多" },
+            { value: "name", label: "名称 · A→Z" },
+          ]}
+          tags={filterTags}
+        />
       ) : null
     }
 
@@ -148,15 +108,22 @@ const jsonLd = {
       }
     </div>
 
-    <p class="filter-empty" data-filter-empty hidden>
-      没有匹配的专栏，换一个关键词或标签试试。
-    </p>
+    <div class="filter-empty-bar" data-filter-empty hidden>
+      <p>没有匹配的专栏，换一个关键词或标签试试。</p>
+      <button type="button" class="btn ghost archive-filter__reset" data-column-reset-inline>
+        清空筛选
+      </button>
+    </div>
 
     {
       columns.items.length === 0 ? (
         <div class="empty-state">
           <strong>还没有公开专栏</strong>
           <span>内容发布并通过审核后会出现在这里。</span>
+          <div class="empty-actions">
+            <a class="btn" href="/photos">浏览摄影作品</a>
+            <a class="btn ghost" href="/">回到首页</a>
+          </div>
         </div>
       ) : null
     }
@@ -164,58 +131,28 @@ const jsonLd = {
 </BaseLayout>
 
 <style>
-  /* ── 检索带：去掉方框，只留下划线 ── */
-
   .filter-bar.index-rail {
     gap: 22px;
     margin-top: 0;
     padding: 26px 0 30px;
   }
 
-  .index-rail .field label,
   .index-rail .rail-label {
     font-family: var(--font-mono);
-    font-size: 10px;
-    font-weight: 400;
-    letter-spacing: 0.2em;
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: rgba(32, 37, 40, 0.68);
+    color: var(--muted);
   }
-
-  .index-rail .field input {
-    font-size: 15px;
-  }
-
-  .index-rail .field input::placeholder {
-    color: rgba(32, 37, 40, 0.3);
-  }
-
-  .index-rail .filter-sort {
-    min-width: 168px;
-  }
-
-  /* ── 检索行：收窄搜索框 + 重置 + 排序 ── */
 
   .filter-row-search {
     align-items: flex-end;
   }
 
-  /* 搜索框宽约为整行的 1/3。 */
   .filter-row .field.grow.search-field {
     flex: 0 1 33.333%;
     max-width: 420px;
-  }
-
-  .search-field input:focus,
-  .search-field input:focus-visible,
-  .search-sort select:focus {
-    outline: none;
-    box-shadow: none;
-  }
-
-  .search-sort select:focus-visible {
-    outline: 2px solid #202528;
-    outline-offset: 4px;
   }
 
   .search-actions {
@@ -226,36 +163,26 @@ const jsonLd = {
 
   .search-action {
     padding: 8px 18px 9px;
-    border: 1px solid rgba(32, 37, 40, 0.28);
+    border: 1px solid var(--line-strong);
     border-radius: 0;
     background: transparent;
     font-family: var(--font-mono);
     font-size: 11px;
     letter-spacing: 0.14em;
-    color: #202528;
-    transition: border-color 200ms ease;
+    color: var(--ink);
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease;
   }
 
   .search-action:hover,
   .search-action:focus-visible {
-    border-color: #202528;
+    border-color: var(--ink);
+    background: var(--accent-wash);
   }
 
   .search-sort {
     margin-left: auto;
-  }
-
-  .search-sort .select-wrap {
-    display: block;
-  }
-
-  .filter-row .search-sort select {
-    padding-left: 10px;
-  }
-
-  .search-sort option {
-    padding-left: 10px;
-    padding-right: 10px;
   }
 
   @media (max-width: 760px) {
@@ -269,50 +196,6 @@ const jsonLd = {
     }
   }
 
-  .index-rail .tag-picker {
-    align-items: baseline;
-    gap: 0 clamp(16px, 2vw, 26px);
-    padding-top: 2px;
-  }
-
-  .index-rail .tag-toggle {
-    position: relative;
-    padding: 4px 0;
-    border: 0;
-    background: transparent;
-    font-size: 12px;
-    letter-spacing: 0.06em;
-    color: rgba(32, 37, 40, 0.7);
-  }
-
-  .index-rail .tag-toggle::after {
-    content: "";
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: 1px;
-    background: currentColor;
-    transform: scaleX(0);
-    transform-origin: right center;
-    transition: transform 300ms cubic-bezier(0.22, 0.61, 0.36, 1);
-  }
-
-  .index-rail .tag-toggle:hover {
-    color: var(--home-ink);
-  }
-
-  .index-rail .tag-toggle:hover::after,
-  .index-rail .tag-toggle[aria-pressed="true"]::after {
-    transform: scaleX(1);
-    transform-origin: left center;
-  }
-
-  .index-rail .tag-toggle[aria-pressed="true"] {
-    color: var(--home-ink);
-    text-decoration: none;
-  }
-
   /* ── 目次标题 ── */
 
   .list-head {
@@ -321,7 +204,7 @@ const jsonLd = {
     justify-content: space-between;
     gap: 16px;
     padding: 20px 0 14px;
-    border-bottom: 1px solid var(--home-hairline);
+    border-bottom: 1px solid var(--line-soft);
   }
 
   .list-head strong {
@@ -329,24 +212,15 @@ const jsonLd = {
     font-size: 15px;
     font-weight: 500;
     letter-spacing: 0.08em;
-    color: var(--home-ink);
+    color: var(--ink);
   }
 
   .list-head span {
     font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.2em;
+    font-size: 10.5px;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: rgba(32, 37, 40, 0.68);
-  }
-
-  /* 目录序号用衬线数字，比等宽字更像印刷页码。 */
-  .column-list .column-card::before {
-    padding-top: 9px;
-    font-family: var(--font-display);
-    font-size: 12px;
-    letter-spacing: 0.06em;
-    color: rgba(32, 37, 40, 0.3);
+    color: var(--muted);
   }
 
   /* 悬停时标题右侧浮出箭头，点明整行可点。 */
@@ -356,12 +230,12 @@ const jsonLd = {
     margin-left: 10px;
     font-family: var(--font-sans);
     font-size: 0.8em;
-    color: var(--home-mist);
+    color: var(--accent);
     opacity: 0;
     transform: translateX(-6px);
     transition:
-      opacity 300ms ease,
-      transform 300ms ease;
+      opacity 260ms ease,
+      transform 260ms ease;
   }
 
   .column-list .column-card:hover h3::after,
@@ -375,11 +249,10 @@ const jsonLd = {
     padding: 48px 0 56px;
     font-size: 14px;
     letter-spacing: 0.02em;
-    color: rgba(34, 34, 34, 0.68);
+    color: var(--muted);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .index-rail .tag-toggle::after,
     .column-list .column-card h3::after {
       transition: none;
     }
@@ -479,15 +352,23 @@ const jsonLd = {
       apply();
     });
 
-    resetButton?.addEventListener("click", () => {
+    const doReset = () => {
       if (queryInput) queryInput.value = "";
-      if (sortSelect) sortSelect.value = "updated";
+      if (sortSelect) {
+        sortSelect.value = "updated";
+        sortSelect.dispatchEvent(new Event("sync"));
+      }
       for (const button of tagButtons) {
         button.setAttribute("aria-pressed", String(button.dataset.filterTag === "*"));
       }
       sortCards("updated");
       apply();
-    });
+    };
+
+    resetButton?.addEventListener("click", doReset);
+    document
+      .querySelector<HTMLButtonElement>("[data-column-reset-inline]")
+      ?.addEventListener("click", doReset);
 
     sortCards(sortSelect?.value ?? "updated");
     apply();

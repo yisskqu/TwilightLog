@@ -11,10 +11,13 @@
   "dependencies": {
     "@astrojs/react": "^7.1.9",
     "@astrojs/sitemap": "^3.7.6",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/inter": "^5.3.1",
     "@twilightlog/api-client": "workspace:*",
     "@twilightlog/design-tokens": "workspace:*",
     "astro": "^7.4.13",
     "katex": "^0.18.11",
+    "lxgw-wenkai-webfont": "^1.7.0",
     "marked": "^18.2.1",
     "marked-katex-extension": "^5.1.13",
     "mermaid": "^12.3.0",

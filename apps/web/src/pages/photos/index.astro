@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import AlbumCard from "../../components/AlbumCard.astro";
+import ArchiveFilterBar from "../../components/ArchiveFilterBar.astro";
 import { albumTime, listColumnAlbums, listPhotoColumns } from "../../lib/api";
 import { formatDateShort, imageSource } from "../../lib/format";
 
@@ -42,7 +43,7 @@ const jsonLd = {
 ---
 
 <BaseLayout
-  home
+  footer="full"
   title="摄影"
   description="TwilightLog 的摄影作品：街拍、自然风光与城市夜景，按专栏和相册浏览。"
   jsonLd={jsonLd}
@@ -62,54 +63,20 @@ const jsonLd = {
     </header>
 
     <div class="photos-groups">
-      <div class="filter-bar archive-rail" data-filter-bar>
-        <div class="filter-row filter-row-search">
-          <div class="field grow search-field">
-            <label for="photo-q">搜索</label>
-            <input
-              id="photo-q"
-              type="search"
-              placeholder="相册、地点或标签"
-              autocomplete="off"
-              data-filter-q
-            />
-          </div>
-
-          <div class="search-actions">
-            <button type="button" class="search-action" data-filter-reset>重置</button>
-          </div>
-
-          <div class="field filter-sort search-sort">
-            <label for="photo-sort">排序</label>
-            <span class="select-wrap">
-              <select id="photo-sort" data-filter-sort>
-                <option value="date-desc">更新时间 · 最新</option>
-                <option value="date-asc">更新时间 · 最早</option>
-                <option value="count-desc">照片数 · 最多</option>
-                <option value="title-asc">名称 · A→Z</option>
-              </select>
-            </span>
-          </div>
-        </div>
-
-        <div class="filter-row">
-          <div class="field grow">
-            <span class="rail-label">标签</span>
-            <div class="tag-picker" role="group" aria-label="按标签筛选">
-              <button type="button" class="tag-toggle" data-filter-tag="*" aria-pressed="true">
-                全部
-              </button>
-              {
-                filterTags.map((tag) => (
-                  <button type="button" class="tag-toggle" data-filter-tag={tag} aria-pressed="false">
-                    {tag}
-                  </button>
-                ))
-              }
-            </div>
-          </div>
-        </div>
-      </div>
+      <ArchiveFilterBar
+        mode="photo"
+        class="archive-rail"
+        searchId="photo-q"
+        searchPlaceholder="相册、地点或标签"
+        sortId="photo-sort"
+        sortOptions={[
+          { value: "date-desc", label: "更新时间 · 最新" },
+          { value: "date-asc", label: "更新时间 · 最早" },
+          { value: "count-desc", label: "照片数 · 最多" },
+          { value: "title-asc", label: "名称 · A→Z" },
+        ]}
+        tags={filterTags}
+      />
 
       <div class="archive-head">
         <h2 class="sr-only">相册</h2>
@@ -148,15 +115,22 @@ const jsonLd = {
         }
       </div>
 
-      <p class="filter-empty" data-filter-empty hidden>
-        没有匹配的相册，换一个关键词或标签试试。
-      </p>
+      <div class="filter-empty-bar" data-filter-empty hidden>
+        <p>没有匹配的相册，换一个关键词或标签试试。</p>
+        <button type="button" class="btn ghost archive-filter__reset" data-filter-reset-inline>
+          清空筛选
+        </button>
+      </div>
 
       {
         albumCards.length === 0 ? (
           <div class="photos-empty">
             <strong>还没有公开的摄影专栏</strong>
             <span>相册发布并通过审核后会出现在这里。</span>
+            <div class="empty-actions">
+              <a class="btn" href="/articles">阅读文章专栏</a>
+              <a class="btn ghost" href="/">回到首页</a>
+            </div>
           </div>
         ) : null
       }
@@ -165,416 +139,34 @@ const jsonLd = {
 </BaseLayout>
 
 <style>
-  .photos {
-    --side: clamp(20px, 2.78vw, 40px);
-    --ink: #202528;
-    --mist: #6d838c;
-    --hairline: rgba(32, 37, 40, 0.13);
-    background: #ffffff;
-    color: var(--ink);
-    overflow-x: clip;
-  }
-
-  .photos a {
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .photos :focus-visible {
-    outline: 2px solid var(--home-mist);
-    outline-offset: 3px;
-  }
-
-  /* ── 刊头 ── */
-
-  .photos-hero {
-    padding: var(--page-top) var(--side) clamp(30px, 4.5vh, 52px);
-    border-bottom: 1px solid var(--hairline);
-  }
-
-  .hero-meta {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: rgba(32, 37, 40, 0.68);
-  }
-
-  .hero-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(200px, 280px);
-    align-items: end;
-    gap: clamp(24px, 4vw, 64px);
-    margin-top: clamp(18px, 2.6vw, 32px);
-  }
-
-  .hero-title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(84px, 17vw, 224px);
-    font-weight: 400;
-    line-height: 0.82;
-    letter-spacing: -0.06em;
-  }
-
-  .hero-aside {
-    display: grid;
-    gap: clamp(18px, 3.4vh, 30px);
-    padding-bottom: clamp(6px, 1.4vh, 14px);
-  }
-
-  .hero-intro {
-    max-width: 24em;
-    margin: 0;
-    font-size: 13px;
-    line-height: 2;
-    letter-spacing: 0.04em;
-    color: rgba(32, 37, 40, 0.68);
-  }
-
-  .hero-stats {
-    display: flex;
-    align-items: flex-end;
-    gap: clamp(16px, 2.2vw, 28px);
-    margin: 0;
-  }
-
-  .hero-stats > div {
-    padding-left: clamp(14px, 1.8vw, 24px);
-    border-left: 1px solid var(--hairline);
-  }
-
-  .hero-stats > div:first-child {
-    padding-left: 0;
-    border-left: 0;
-  }
-
-  .hero-stats dt {
-    margin-bottom: 8px;
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: rgba(32, 37, 40, 0.68);
-  }
-
-  .hero-stats dd {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(22px, 2vw, 28px);
-    font-weight: 400;
-    line-height: 1;
-    letter-spacing: -0.01em;
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* ── 档案检索带 ── */
-
   .photos-groups {
-    padding: clamp(30px, 4.5vh, 52px) var(--side) 0;
+    padding: clamp(24px, 3.6vh, 40px) 0 0;
   }
 
   .archive-rail.filter-bar {
     display: grid;
     gap: 22px;
-    margin: 0 0 clamp(34px, 5vh, 52px);
-    padding: 0 0 26px;
-    border: 0;
-    border-bottom: 1px solid var(--hairline);
-    background: transparent;
+    margin: 0 0 clamp(32px, 4.5vh, 48px);
+    padding: 0 0 30px;
   }
-
-  .filter-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 14px clamp(24px, 4vw, 56px);
-  }
-
-  .filter-field {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .filter-label {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: rgba(32, 37, 40, 0.68);
-  }
-
-  .filter-search {
-    flex: 1 1 260px;
-    max-width: 420px;
-  }
-
-  .filter-search input {
-    width: 100%;
-    padding: 0 0 10px;
-    border: 0;
-    border-bottom: 1px solid rgba(32, 37, 40, 0.28);
-    border-radius: 0;
-    background: transparent;
-    font: inherit;
-    font-size: 15px;
-    letter-spacing: 0.02em;
-    color: var(--ink);
-    transition: border-color 200ms ease;
-  }
-
-  .filter-search input::placeholder {
-    color: rgba(32, 37, 40, 0.32);
-  }
-
-  .filter-search input:focus {
-    border-bottom-color: var(--ink);
-    outline: none;
-  }
-
-  .filter-tags {
-    align-items: center;
-    gap: 20px;
-  }
-
-  .tag-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0 clamp(16px, 2vw, 26px);
-  }
-
-  .tag-row button {
-    position: relative;
-    padding: 4px 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    font-size: 12px;
-    letter-spacing: 0.06em;
-    color: rgba(32, 37, 40, 0.7);
-    cursor: pointer;
-    transition: color 200ms ease;
-  }
-
-  .tag-row button::after {
-    content: "";
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: 1px;
-    background: currentColor;
-    transform: scaleX(0);
-    transform-origin: right center;
-    transition: transform 300ms cubic-bezier(0.22, 0.61, 0.36, 1);
-  }
-
-  .tag-row button:hover {
-    color: var(--ink);
-  }
-
-  .tag-row button:hover::after,
-  .tag-row button[aria-pressed="true"]::after {
-    transform: scaleX(1);
-    transform-origin: left center;
-  }
-
-  .tag-row button[aria-pressed="true"] {
-    color: var(--ink);
-    text-decoration: none;
-  }
-
-  /* ── 相册索引 ── */
-
-  .archive-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-    width: 100%;
-    max-width: 1240px;
-    margin: 0 auto;
-    padding: 0 0 14px;
-    border-bottom: 1px solid var(--hairline);
-  }
-
-  .archive-head strong {
-    font-family: var(--font-display);
-    font-size: 15px;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-  }
-
-  .archive-head span {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: rgba(32, 37, 40, 0.68);
-  }
-
-  .albums {
-    display: grid;
-    /* 卡片宽度 485 → 606（放大 1/4）。 */
-    grid-template-columns: repeat(2, minmax(0, 606px));
-    justify-content: center;
-    align-items: stretch;
-    gap: clamp(20px, 2.2vw, 28px);
-    margin-top: clamp(28px, 4vh, 44px);
-  }
-
-  .filter-empty {
-    width: 100%;
-    margin: 0 auto;
-    padding: 48px 0;
-    border-top: 1px solid var(--hairline);
-    font-size: 14px;
-    color: rgba(32, 37, 40, 0.68);
-  }
-
-  /* ── 空状态 ── */
-
-  .photos-empty {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-    width: 100%;
-    margin: clamp(28px, 4vh, 44px) auto 96px;
-    padding: 56px 0;
-    border-top: 1px solid var(--hairline);
-    font-size: 14px;
-    color: rgba(32, 37, 40, 0.68);
-  }
-
-  .photos-empty strong {
-    font-family: var(--font-display);
-    font-size: 26px;
-    font-weight: 400;
-    color: var(--ink);
-  }
-
-  /* ── 响应式 ── */
-
-  @media (max-width: 1070px) {
-    .albums {
-      grid-template-columns: minmax(0, 606px);
-    }
-
-    .archive-head {
-      max-width: 606px;
-    }
-  }
-
-  @media (max-width: 860px) {
-    .hero-body {
-      grid-template-columns: minmax(0, 1fr);
-      align-items: start;
-      gap: 26px;
-    }
-
-    .hero-title {
-      font-size: clamp(72px, 19vw, 140px);
-    }
-
-    .hero-aside {
-      gap: 20px;
-      padding-bottom: 0;
-    }
-
-    .hero-intro {
-      max-width: 32em;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .hero-meta span:last-child {
-      display: none;
-    }
-
-    .filter-tags {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 10px;
-    }
-
-    .albums {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .tag-row button::after {
-      transition: none;
-    }
-
-    .albums :global(.album) {
-      transition: none;
-    }
-  }
-
-  /* ── 冷冽档案：统一容器、检索带与错落影像墙 ── */
-
-  .photos {
-    --side: 0px;
-    background: transparent;
-    color: var(--home-ink);
-  }
-
-  /* 两列 606px 卡片需要略宽的画布，避免被通用 .wrap 挤窄。 */
-  .photos.wrap {
-    width: min(1268px, calc(100% - 56px));
-  }
-
-  .photos-groups {
-    padding: clamp(30px, 4.5vh, 52px) 0 0;
-  }
-
-  .archive-rail.filter-bar {
-    display: grid;
-    gap: 22px;
-    margin: 0 0 clamp(34px, 5vh, 52px);
-    padding: 26px 0 30px;
-  }
-
-  .field.grow {
-    flex: 1 1 100%;
-    max-width: none;
-  }
-
-  /* ── 检索行：收窄搜索框 + 搜索/重置 + 排序 ── */
 
   .filter-row-search {
     align-items: flex-end;
   }
 
-  /* 搜索框宽约为原来的 1/3。 */
+  /* 搜索框宽约为整行的 1/3。 */
   .filter-row .field.grow.search-field {
     flex: 0 1 33.333%;
     max-width: 420px;
   }
 
-  /* 聚焦时去掉全局方形焦点框，避免输入时出现上下两条边框线。 */
-  .search-field input:focus,
-  .search-field input:focus-visible {
-    outline: none;
-    box-shadow: none;
-  }
-
-  /* 排序下拉展开/聚焦时同样不显示焦点边框。 */
-  .search-sort select:focus {
-    outline: none;
-    box-shadow: none;
-  }
-
-  .search-sort select:focus-visible {
-    outline: 2px solid #202528;
-    outline-offset: 4px;
+  .rail-label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
   }
 
   .search-actions {
@@ -585,38 +177,96 @@ const jsonLd = {
 
   .search-action {
     padding: 8px 18px 9px;
-    border: 1px solid rgba(32, 37, 40, 0.28);
+    border: 1px solid var(--line-strong);
     border-radius: 0;
     background: transparent;
     font-family: var(--font-mono);
     font-size: 11px;
     letter-spacing: 0.14em;
-    color: #202528;
-    transition: background 200ms ease, color 200ms ease, border-color 200ms ease;
+    color: var(--ink);
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease;
   }
 
   .search-action:hover,
   .search-action:focus-visible {
-    border-color: #202528;
+    border-color: var(--ink);
+    background: var(--accent-wash);
   }
 
   .search-sort {
     margin-left: auto;
   }
 
-  .search-sort .select-wrap {
-    display: block;
+  /* ── 相册索引 ── */
+
+  .archive-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 0 14px;
+    border-bottom: 1px solid var(--line-soft);
   }
 
-  /* 下拉框内文字同样左留 10px，与展开后的选项对齐。 */
-  .filter-row .search-sort select {
-    padding-left: 10px;
+  .archive-head strong {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--ink);
   }
 
-  /* 原生下拉展开时，选项文字与左边缘留出一点间距。 */
-  .search-sort option {
-    padding-left: 10px;
-    padding-right: 10px;
+  .archive-head span {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .albums {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: clamp(20px, 2.2vw, 28px);
+    margin-top: clamp(28px, 4vh, 44px);
+  }
+
+  .filter-empty {
+    margin: 0;
+    padding: 48px 0;
+    border-top: 1px solid var(--line-soft);
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  /* ── 空状态 ── */
+
+  .photos-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin: clamp(28px, 4vh, 44px) 0 80px;
+    padding: 48px 0;
+    border-top: 1px solid var(--line-soft);
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .photos-empty strong {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 400;
+    color: var(--ink);
+  }
+
+  @media (max-width: 960px) {
+    .albums {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   @media (max-width: 760px) {
@@ -627,38 +277,6 @@ const jsonLd = {
 
     .search-sort {
       margin-left: 0;
-    }
-  }
-
-  .tag-picker {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px clamp(16px, 2vw, 26px);
-    padding-top: 2px;
-  }
-
-  .albums {
-    gap: clamp(20px, 2.2vw, 28px);
-  }
-
-  .albums :global(.album--magazine .album-media) {
-    background: #e9eded;
-  }
-
-  .albums :global(.album--magazine .album-media img) {
-    filter: saturate(0.74) contrast(1.04);
-    transition: filter 700ms ease;
-  }
-
-  .albums :global(.album--magazine:hover .album-media img) {
-    transform: none;
-    filter: saturate(0.94) contrast(1.04);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .albums :global(.album--magazine .album-media img) {
-      transition: none;
     }
   }
 </style>
@@ -731,14 +349,22 @@ const jsonLd = {
     queryInput?.addEventListener("input", apply);
     sortSelect?.addEventListener("change", apply);
 
-    resetButton?.addEventListener("click", () => {
+    const doReset = () => {
       if (queryInput) queryInput.value = "";
       for (const button of tagButtons) {
         button.setAttribute("aria-pressed", String(button.dataset.filterTag === "*"));
       }
-      if (sortSelect) sortSelect.value = "date-desc";
+      if (sortSelect) {
+        sortSelect.value = "date-desc";
+        sortSelect.dispatchEvent(new Event("sync"));
+      }
       apply();
-    });
+    };
+
+    resetButton?.addEventListener("click", doReset);
+    document
+      .querySelector<HTMLButtonElement>("[data-filter-reset-inline]")
+      ?.addEventListener("click", doReset);
 
     for (const button of tagButtons) {
       button.addEventListener("click", () => {

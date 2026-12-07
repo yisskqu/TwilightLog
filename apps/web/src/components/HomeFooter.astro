@@ -1,4 +1,11 @@
 ---
+interface Props {
+  /** 详情页、专栏页、404 等沉浸页面使用的紧凑版页脚，保留同一套视觉语言。 */
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+
 const footerNav = [
   { index: "01.", label: "首页", href: "/" },
   { index: "02.", label: "文章", href: "/articles" },
@@ -8,7 +15,7 @@ const footerNav = [
 ];
 ---
 
-<footer class="footer" id="site-footer">
+<footer class:list={["footer", { "footer--compact": compact }]} id="site-footer">
   <div class="footer-top">
     <nav class="footer-nav" aria-label="页脚导航">
       {
@@ -310,6 +317,205 @@ const footerNav = [
       min-height: 0;
       border-left: 0;
       border-top: 1px solid rgba(20, 22, 26, 0.1);
+    }
+  }
+
+  /* ── 紧凑变体（详情页 / 专栏页 / 全部照片 / 404）：4 列 × 2 单位建筑网格 ── */
+
+  .footer--compact {
+    --unit-h: 76px;
+    min-height: 0;
+    margin-top: 72px;
+  }
+
+  .footer--compact .footer-top {
+    grid-template-columns: 45% minmax(0, 1fr);
+    align-items: stretch;
+    flex: none;
+  }
+
+  .footer--compact .footer-nav {
+    grid-column: 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, var(--unit-h));
+    border-right: 1px solid rgba(20, 22, 26, 0.1);
+  }
+
+  .footer--compact .footer-nav a {
+    gap: 10px;
+    padding: 0 20px;
+    border-top: 0;
+    transition: background-color 220ms ease;
+  }
+
+  .footer--compact .footer-nav a + a {
+    border-top: 0;
+  }
+
+  .footer--compact .footer-nav a:hover,
+  .footer--compact .footer-nav a:focus-visible {
+    background: rgba(95, 118, 129, 0.045);
+  }
+
+  /* 第 1 列：首页跨 2 个单位高 */
+  .footer--compact .footer-nav a:nth-child(1) {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    border-right: 1px solid rgba(20, 22, 26, 0.1);
+  }
+
+  .footer--compact .footer-nav a:nth-child(1) .footer-idx {
+    font-size: 16px;
+  }
+
+  .footer--compact .footer-nav a:nth-child(1) .footer-lbl {
+    font-size: 22px;
+  }
+
+  /* 第 2 列：文章（上）/ 摄影（下），各 1 个单位高 */
+  .footer--compact .footer-nav a:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
+    border-right: 1px solid rgba(20, 22, 26, 0.1);
+    border-bottom: 1px solid rgba(20, 22, 26, 0.1);
+  }
+
+  .footer--compact .footer-nav a:nth-child(3) {
+    grid-column: 2;
+    grid-row: 2;
+    border-right: 1px solid rgba(20, 22, 26, 0.1);
+  }
+
+  /* 第 3 列：搜索（上）/ 关于（下），各 1 个单位高 */
+  .footer--compact .footer-nav a:nth-child(4) {
+    grid-column: 3;
+    grid-row: 1;
+    border-bottom: 1px solid rgba(20, 22, 26, 0.1);
+  }
+
+  .footer--compact .footer-nav a:nth-child(5) {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
+  .footer--compact .footer-idx {
+    font-size: 13px;
+  }
+
+  .footer--compact .footer-lbl {
+    font-size: 17px;
+  }
+
+  .footer--compact .footer-lbl::after {
+    bottom: -3px;
+    height: 1.5px;
+  }
+
+  /* 右侧 55%：品牌字标跨 2 个单位高，留白舒展 */
+  .footer--compact .footer-brand {
+    grid-column: 2;
+    padding: 20px 32px;
+  }
+
+  .footer--compact .footer-brand img {
+    width: clamp(180px, 20vw, 260px);
+    max-width: 100%;
+  }
+
+  .footer--compact .footer-cell {
+    min-height: 124px;
+    gap: 14px;
+    padding: 22px 24px;
+  }
+
+  .footer--compact .footer-mail {
+    font-size: 17px;
+  }
+
+  .footer--compact .footer-follow a {
+    font-size: 15px;
+    line-height: 1.9;
+  }
+
+  .footer--compact .footer-copy {
+    font-size: 14px;
+  }
+
+  @media (max-width: 720px) {
+    .footer--compact {
+      --unit-h: 58px;
+    }
+
+    .footer--compact .footer-top {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .footer--compact .footer-brand {
+      order: -1;
+      grid-column: 1;
+      justify-content: flex-start;
+      padding: 22px 20px;
+      border-bottom: 1px solid rgba(20, 22, 26, 0.1);
+    }
+
+    .footer--compact .footer-brand img {
+      width: 148px;
+    }
+
+    .footer--compact .footer-nav {
+      grid-column: 1;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto;
+      border-right: 0;
+    }
+
+    .footer--compact .footer-nav a {
+      min-height: var(--unit-h);
+      padding: 0 20px;
+    }
+
+    .footer--compact .footer-nav a:nth-child(1) {
+      grid-column: 1 / 3;
+      grid-row: 1;
+      border-right: 0;
+      border-bottom: 1px solid rgba(20, 22, 26, 0.1);
+    }
+
+    .footer--compact .footer-nav a:nth-child(1) .footer-lbl {
+      font-size: 19px;
+    }
+
+    .footer--compact .footer-nav a:nth-child(2) {
+      grid-column: 1;
+      grid-row: 2;
+      border-right: 1px solid rgba(20, 22, 26, 0.1);
+      border-bottom: 1px solid rgba(20, 22, 26, 0.1);
+    }
+
+    .footer--compact .footer-nav a:nth-child(3) {
+      grid-column: 2;
+      grid-row: 2;
+      border-right: 0;
+      border-bottom: 1px solid rgba(20, 22, 26, 0.1);
+    }
+
+    .footer--compact .footer-nav a:nth-child(4) {
+      grid-column: 1;
+      grid-row: 3;
+      border-right: 1px solid rgba(20, 22, 26, 0.1);
+      border-bottom: 0;
+    }
+
+    .footer--compact .footer-nav a:nth-child(5) {
+      grid-column: 2;
+      grid-row: 3;
+      border-bottom: 0;
+    }
+
+    .footer--compact .footer-cell {
+      min-height: 0;
+      padding: 18px 20px;
     }
   }
 </style>

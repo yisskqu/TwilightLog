@@ -1,0 +1,199 @@
+---
+interface SelectOption {
+  value: string;
+  label: string;
+}
+
+interface Props {
+  id: string;
+  options: SelectOption[];
+  value?: string;
+  /** 附加到隐藏原生 select 上的 data 属性名，如 "data-filter-sort" 或 "data-album-sort"。 */
+  dataAttr?: "data-filter-sort" | "data-album-sort";
+}
+
+const { id, options, value = options[0]?.value ?? "", dataAttr = "data-filter-sort" } = Astro.props;
+const selected = options.find((o) => o.value === value) ?? options[0];
+const listId = `${id}-listbox`;
+const nativeAttrs =
+  dataAttr === "data-album-sort" ? { "data-album-sort": "" } : { "data-filter-sort": "" };
+---
+
+<div class="tl-select" data-tl-select>
+  <select id={id} class="sr-only" tabindex="-1" aria-hidden="true" {...nativeAttrs}>
+    {
+      options.map((opt) => (
+        <option value={opt.value} selected={opt.value === selected?.value}>
+          {opt.label}
+        </option>
+      ))
+    }
+  </select>
+
+  <button
+    type="button"
+    class="tl-select__trigger"
+    role="combobox"
+    aria-expanded="false"
+    aria-haspopup="listbox"
+    aria-controls={listId}
+    data-tl-trigger
+  >
+    <span class="tl-select__value" data-tl-value>{selected?.label ?? ""}</span>
+    <span class="tl-select__icon" aria-hidden="true">
+      <svg width="10" height="6" viewBox="0 0 10 6" fill="none">
+        <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.2" />
+      </svg>
+    </span>
+  </button>
+
+  <ul id={listId} class="tl-select__menu" role="listbox" hidden data-tl-menu>
+    {
+      options.map((opt) => {
+        const isSelected = opt.value === selected?.value;
+        return (
+          <li role="none">
+            <button
+              type="button"
+              role="option"
+              aria-selected={isSelected ? "true" : "false"}
+              class:list={["tl-select__option", { "is-selected": isSelected }]}
+              data-tl-option={opt.value}
+            >
+              <span>{opt.label}</span>
+              <span class="tl-select__dot" aria-hidden="true" />
+            </button>
+          </li>
+        );
+      })
+    }
+  </ul>
+</div>
+
+<script>
+  const roots = Array.from(document.querySelectorAll<HTMLElement>("[data-tl-select]"));
+
+  roots.forEach((root) => {
+    if (root.dataset.tlBound === "true") return;
+    root.dataset.tlBound = "true";
+
+    const native = root.querySelector<HTMLSelectElement>("select");
+    const trigger = root.querySelector<HTMLButtonElement>("[data-tl-trigger]");
+    const valueEl = root.querySelector<HTMLElement>("[data-tl-value]");
+    const menu = root.querySelector<HTMLElement>("[data-tl-menu]");
+    const options = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-tl-option]"));
+    if (!native || !trigger || !valueEl || !menu || !options.length) return;
+
+    let open = false;
+    let activeIndex = Math.max(
+      0,
+      options.findIndex((btn) => btn.dataset.tlOption === native.value),
+    );
+
+    const syncUI = () => {
+      const current = native.value;
+      const matched = options.find((btn) => btn.dataset.tlOption === current) ?? options[0];
+      valueEl.textContent = matched.querySelector("span")?.textContent ?? "";
+      options.forEach((btn, idx) => {
+        const isSel = btn === matched;
+        btn.setAttribute("aria-selected", isSel ? "true" : "false");
+        btn.classList.toggle("is-selected", isSel);
+        btn.classList.toggle("is-active", idx === activeIndex);
+      });
+    };
+
+    const setOpen = (next: boolean) => {
+      open = next;
+      root.classList.toggle("is-open", open);
+      trigger.setAttribute("aria-expanded", open ? "true" : "false");
+      menu.hidden = !open;
+      if (open) {
+        const idx = options.findIndex((btn) => btn.dataset.tlOption === native.value);
+        activeIndex = idx >= 0 ? idx : 0;
+        syncUI();
+      }
+    };
+
+    const pick = (index: number) => {
+      const btn = options[index];
+      if (!btn) return;
+      const nextVal = btn.dataset.tlOption ?? "";
+      activeIndex = index;
+      if (native.value !== nextVal) {
+        native.value = nextVal;
+        native.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      syncUI();
+      setOpen(false);
+      trigger.focus();
+    };
+
+    trigger.addEventListener("click", () => setOpen(!open));
+
+    options.forEach((btn, idx) => {
+      btn.addEventListener("mouseenter", () => {
+        activeIndex = idx;
+        options.forEach((item, i) => item.classList.toggle("is-active", i === activeIndex));
+      });
+      btn.addEventListener("click", () => pick(idx));
+    });
+
+    root.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        if (open) {
+          event.preventDefault();
+          setOpen(false);
+          trigger.focus();
+        }
+        return;
+      }
+
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        if (!open) {
+          setOpen(true);
+        } else {
+          activeIndex = (activeIndex + 1) % options.length;
+          options.forEach((item, i) => item.classList.toggle("is-active", i === activeIndex));
+        }
+        return;
+      }
+
+      if (event.key === "ArrowUp") {
+        event.preventDefault();
+        if (!open) {
+          setOpen(true);
+        } else {
+          activeIndex = (activeIndex - 1 + options.length) % options.length;
+          options.forEach((item, i) => item.classList.toggle("is-active", i === activeIndex));
+        }
+        return;
+      }
+
+      if (event.key === "Enter" || event.key === " ") {
+        if (open) {
+          event.preventDefault();
+          pick(activeIndex);
+        }
+      }
+    });
+
+    document.addEventListener("pointerdown", (event) => {
+      if (open && !root.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    });
+
+    // 外部重置脚本修改 native.value 并派发 sync/change 时同步显示。
+    native.addEventListener("change", syncUI);
+    native.addEventListener("sync", syncUI);
+
+    // 点击对应的 <label for="id"> 时聚焦到自定义触发按钮。
+    const label = document.querySelector<HTMLLabelElement>(`label[for="${CSS.escape(native.id)}"]`);
+    label?.addEventListener("click", (event) => {
+      event.preventDefault();
+      trigger.focus();
+      setOpen(!open);
+    });
+  });
+</script>

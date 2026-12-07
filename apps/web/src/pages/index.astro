@@ -1,8 +1,9 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import SiteHeader from "../components/SiteHeader.astro";
 import AlbumCard from "../components/AlbumCard.astro";
 import HomeFooter from "../components/HomeFooter.astro";
-import { getHomeAlbums } from "../lib/api";
+import { getHomeAlbums, getHomeArticleColumns } from "../lib/api";
 import { imageSource } from "../lib/format";
 
 // Demo cards keep the home page intact when the API is unreachable at build time.
@@ -39,7 +40,10 @@ const fallbackAlbums = [
   },
 ];
 
-const homeAlbums = await getHomeAlbums();
+const [homeAlbums, homeColumns] = await Promise.all([
+  getHomeAlbums(),
+  getHomeArticleColumns(3),
+]);
 
 const albumsSection = {
   title: homeAlbums?.title || "留下的光",
@@ -67,29 +71,63 @@ const albums = homeAlbums
 // count = 0 hides the whole album section.
 const showAlbums = albums.length > 0;
 
-const columns = [
+const fallbackColumnImages = [
+  "/images/photo-concrete.jpg",
+  "/images/photo-still.jpg",
+  "/images/photo-horizon.jpg",
+];
+
+const fallbackColumns = [
   {
+    index: "01",
     name: "城市笔记",
     desc: "雨、夜晚和街道的长期记录。",
+    meta: "专栏示例",
     href: "/articles",
-    img: "/images/photo-concrete.jpg",
+    img: fallbackColumnImages[0],
+    srcset: undefined as string | undefined,
     alt: "雨后的混凝土墙面",
   },
   {
+    index: "02",
     name: "摄影手记",
     desc: "拍下之前和之后发生的事。",
+    meta: "专栏示例",
     href: "/articles",
-    img: "/images/photo-still.jpg",
+    img: fallbackColumnImages[1],
+    srcset: undefined as string | undefined,
     alt: "室内静物与侧光",
   },
   {
+    index: "03",
     name: "路上来信",
     desc: "在移动中写下的短记。",
+    meta: "专栏示例",
     href: "/articles",
-    img: "/images/photo-horizon.jpg",
+    img: fallbackColumnImages[2],
+    srcset: undefined as string | undefined,
     alt: "海平线与低垂的云",
   },
 ];
+
+const columns = homeColumns
+  ? homeColumns.items.map((column, i) => {
+      const image = imageSource(column.cover, "w1440");
+      const count = String(column.articleCount).padStart(2, "0");
+      return {
+        index: String(i + 1).padStart(2, "0"),
+        name: column.name,
+        desc: column.description || "按主题持续更新的文章归档。",
+        meta: `${count} 篇文章`,
+        href: `/articles/${column.slug}`,
+        img: image?.src ?? fallbackColumnImages[i % fallbackColumnImages.length],
+        srcset: image?.srcset,
+        alt: column.name,
+      };
+    })
+  : fallbackColumns;
+
+const showColumns = columns.length > 0;
 
 const jsonLd = [
   {
@@ -119,8 +157,12 @@ const jsonLd = [
   jsonLd={jsonLd}
 >
   <div class="home">
+    <div class="home-header-shell" data-home-header>
+      <SiteHeader />
+    </div>
+
     <header class="home-hero">
-      <h1 class="hero-headline">
+      <h1 class="hero-headline" data-hero-logo>
         <img
           src="/logo-TwilightLog.svg"
           alt="TwilightLog"
@@ -131,15 +173,24 @@ const jsonLd = [
         />
       </h1>
       <figure class="hero-media">
-        <img
-          src="/images/hero-city-dusk.jpg"
-          alt="黄昏时分的城市河岸，远处是红白相间的瞭望塔，前景是模糊的背影"
-          width="1920"
-          height="1080"
-          loading="eager"
-          decoding="async"
-        />
+        <picture>
+          <source
+            type="image/webp"
+            srcset="/images/hero-city-dusk-960.webp 960w, /images/hero-city-dusk-1440.webp 1440w, /images/hero-city-dusk-1920.webp 1920w"
+            sizes="(max-width: 960px) 100vw, 1200px"
+          />
+          <img
+            src="/images/hero-city-dusk-1440.jpg"
+            alt="黄昏时分的城市河岸，远处是红白相间的瞭望塔，前景是模糊的背影"
+            width="1920"
+            height="1080"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </picture>
       </figure>
+      <span class="hero-scroll" data-hero-scroll aria-hidden="true">SCROLL ↓</span>
     </header>
 
     {
@@ -171,36 +222,47 @@ const jsonLd = [
       ) : null
     }
 
-    <section class="home-section" aria-label="专栏">
-      <h2 class="sr-only">专栏</h2>
-      <div class="sec-head sec-head-end">
-        <a class="sec-more" href="/articles">查看全部 →</a>
-      </div>
+    {
+      showColumns ? (
+        <section class="home-section" aria-label="专栏">
+          <h2 class="sr-only">专栏</h2>
+          <div class="sec-head sec-head-end">
+            <a class="sec-more" href="/articles">查看全部 →</a>
+          </div>
 
-      <div class="col-cards">
-        {
-          columns.map((column) => (
-            <a class="col-card" href={column.href}>
-              <div class="col-media">
-                <img
-                  src={column.img}
-                  alt={column.alt}
-                  width="1920"
-                  height="1080"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div class="col-body">
-                <h3 class="col-title">{column.name}</h3>
-                <p class="col-desc">{column.desc}</p>
-                <span class="col-link">查看专栏 →</span>
-              </div>
-            </a>
-          ))
-        }
-      </div>
-    </section>
+          <div class="col-cards">
+            {
+              columns.map((column) => (
+                <a class="col-card" href={column.href}>
+                  <div class="col-media">
+                    <img
+                      src={column.img}
+                      srcset={column.srcset}
+                      sizes="(max-width: 990px) 100vw, 720px"
+                      alt={column.alt}
+                      width="1920"
+                      height="1080"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                  <div class="col-body">
+                    <p class="col-meta">
+                      <span>{column.index}</span>
+                      <span aria-hidden="true">/</span>
+                      <span>{column.meta}</span>
+                    </p>
+                    <h3 class="col-title">{column.name}</h3>
+                    <p class="col-desc">{column.desc}</p>
+                    <span class="col-link">查看专栏 →</span>
+                  </div>
+                </a>
+              ))
+            }
+          </div>
+        </section>
+      ) : null
+    }
 
     <HomeFooter />
   </div>
@@ -208,8 +270,7 @@ const jsonLd = [
 
 <style>
   .home {
-    --side: clamp(20px, 2.78vw, 40px);
-    color: #222222;
+    color: var(--ink-body);
     /* 让相册分割线的两侧延伸段到达视口边缘，同时不产生横向滚动。 */
     overflow-x: clip;
   }
@@ -227,6 +288,41 @@ const jsonLd = [
   .home :focus-visible {
     outline: 2px solid #222222;
     outline-offset: 3px;
+  }
+
+  /* ── 滚动渐显顶栏（复用 SiteHeader） ── */
+
+  .home-header-shell {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 60;
+    opacity: var(--header-opacity, 0);
+    pointer-events: none;
+    transition: opacity 120ms linear;
+  }
+
+  .home-header-shell :global(.site-header) {
+    position: static;
+  }
+
+  /* 过渡未归位前隐藏顶栏内的真 Logo，仅将其作为精确落点标尺。 */
+  .home-header-shell:not([data-docked="true"]) :global(.header-logo) {
+    visibility: hidden;
+  }
+
+  .home-header-shell[data-interactive="true"],
+  .home-header-shell:focus-within {
+    pointer-events: auto;
+  }
+
+  .home-header-shell:focus-within {
+    opacity: 1;
+  }
+
+  .home-header-shell:focus-within :global(.header-logo) {
+    visibility: visible;
   }
 
   /* ── 首屏（LANDIC 复刻，占满整屏） ── */
@@ -249,10 +345,37 @@ const jsonLd = [
     line-height: 0;
   }
 
+  /* 启用滚动变形后固定在视口层，仅靠 GPU transform 归位至顶栏左上角。 */
+  .hero-headline.is-morphing {
+    position: fixed;
+    z-index: 65;
+    transform-origin: top left;
+    will-change: transform;
+    pointer-events: none;
+  }
+
+  .hero-headline.is-docked {
+    opacity: 0;
+    visibility: hidden;
+  }
+
   .hero-headline img {
     display: block;
     width: clamp(240px, 33vw, 460px);
     height: auto;
+  }
+
+  .hero-scroll {
+    position: absolute;
+    right: var(--side);
+    bottom: clamp(16px, 2.6vh, 28px);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    color: var(--muted);
+    opacity: var(--scroll-hint-opacity, 0.85);
+    pointer-events: none;
+    user-select: none;
   }
 
   /* 中部：宽幅影像带 */
@@ -331,6 +454,20 @@ const jsonLd = [
     .hero-media img {
       animation: none;
     }
+
+    .home-header-shell {
+      opacity: 1;
+      pointer-events: auto;
+      transition: none;
+    }
+
+    .home-header-shell:not([data-docked="true"]) :global(.header-logo) {
+      visibility: visible;
+    }
+
+    .hero-scroll {
+      display: none;
+    }
   }
 
   /* ── 区块公共 ── */
@@ -372,7 +509,7 @@ const jsonLd = [
     font-weight: 500;
     line-height: 1.6;
     letter-spacing: -0.02em;
-    color: rgba(34, 34, 34, 0.78);
+    color: var(--ink-soft);
   }
 
   .sec-desc {
@@ -381,7 +518,7 @@ const jsonLd = [
     font-size: 14px;
     line-height: 2;
     letter-spacing: 0.04em;
-    color: rgba(34, 34, 34, 0.68);
+    color: var(--muted);
   }
 
   /* ── 相册卡 ── */
@@ -390,8 +527,15 @@ const jsonLd = [
     display: flex;
     flex-direction: column;
     width: 100%;
-    max-width: 1116px;
+    max-width: 1240px;
     margin: 56px auto 0;
+  }
+
+  /* 首页滚动后顶栏固定在顶部（84px），相册叠压吸顶避开顶栏高度。 */
+  @media (min-width: 991px) and (min-height: 690px) {
+    .albums :global(.album:not(.album--static)) {
+      top: calc(104px + var(--stack-index, 0) * 72px);
+    }
   }
 
   /* ── 专栏条目 ── */
@@ -413,7 +557,7 @@ const jsonLd = [
 
   .col-media {
     aspect-ratio: 16 / 9;
-    border: 1px solid rgba(34, 34, 34, 0.14);
+    border: 1px solid var(--line-soft);
     overflow: hidden;
   }
 
@@ -426,6 +570,22 @@ const jsonLd = [
 
   .col-body {
     min-width: 0;
+  }
+
+  .col-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .col-meta span[aria-hidden] {
+    color: rgba(26, 30, 32, 0.28);
   }
 
   .col-title {
@@ -445,7 +605,7 @@ const jsonLd = [
     margin: 14px 0 0;
     font-size: 14px;
     line-height: 1.8;
-    color: rgba(34, 34, 34, 0.68);
+    color: var(--muted);
   }
 
   .col-link {
@@ -501,6 +661,75 @@ const jsonLd = [
 </style>
 
 <script>
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  // ── 首页字标随滚动缩放归位到顶栏 + 顶栏渐显 ──
+  const headerShell = document.querySelector<HTMLElement>("[data-home-header]");
+  const heroLogo = document.querySelector<HTMLElement>("[data-hero-logo]");
+  const heroLogoImg = heroLogo?.querySelector<HTMLImageElement>("img");
+  const headerLogoImg = headerShell?.querySelector<HTMLImageElement>(".header-logo img");
+  const scrollHint = document.querySelector<HTMLElement>("[data-hero-scroll]");
+
+  if (headerShell && heroLogo && heroLogoImg && headerLogoImg && !reducedMotion.matches) {
+    let origin = { left: 0, top: 0, width: 1 };
+    let target = { left: 0, top: 0, width: 1 };
+    let range = 260;
+    let morphFrame = 0;
+
+    const measure = () => {
+      heroLogo.classList.remove("is-docked");
+      heroLogo.classList.add("is-morphing");
+      heroLogo.style.transform = "none";
+
+      const o = heroLogoImg.getBoundingClientRect();
+      const t = headerLogoImg.getBoundingClientRect();
+      if (o.width > 0 && t.width > 0) {
+        origin = { left: o.left, top: o.top, width: o.width };
+        target = { left: t.left, top: t.top, width: t.width };
+      }
+      range = window.innerWidth <= 720 ? 180 : 260;
+      apply();
+    };
+
+    const apply = () => {
+      morphFrame = 0;
+      const p = Math.min(1, Math.max(0, window.scrollY / range));
+      const docked = p >= 0.998;
+
+      if (docked) {
+        heroLogo.classList.add("is-docked");
+        headerShell.dataset.docked = "true";
+      } else {
+        heroLogo.classList.remove("is-docked");
+        headerShell.dataset.docked = "false";
+
+        const dx = (target.left - origin.left) * p;
+        const dy = (target.top - origin.top) * p;
+        const scale = 1 + (target.width / origin.width - 1) * p;
+        heroLogo.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+      }
+
+      // 前 25% 先让字标启程缩小，后 75% 顶栏底色、发丝线与四列导航渐显。
+      const headerOpacity = Math.min(1, Math.max(0, (p - 0.25) / 0.75));
+      headerShell.style.setProperty("--header-opacity", headerOpacity.toFixed(3));
+      headerShell.dataset.interactive = headerOpacity > 0.35 ? "true" : "false";
+
+      if (scrollHint) {
+        const hintOpacity = Math.max(0, (1 - p * 3.5) * 0.85);
+        scrollHint.style.setProperty("--scroll-hint-opacity", hintOpacity.toFixed(3));
+      }
+    };
+
+    const scheduleMorph = () => {
+      if (!morphFrame) morphFrame = window.requestAnimationFrame(apply);
+    };
+
+    window.addEventListener("scroll", scheduleMorph, { passive: true });
+    window.addEventListener("resize", measure);
+    window.addEventListener("load", measure);
+    measure();
+  }
+
   const stackQuery = window.matchMedia("(min-width: 991px) and (min-height: 690px)");
 
   document.querySelectorAll<HTMLElement>("[data-album-stack]").forEach((stack) => {

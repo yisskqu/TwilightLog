@@ -14,7 +14,7 @@ const sortTags = (tags: string[]) =>
 ---
 
 <BaseLayout
-  home
+  footer="full"
   title="搜索"
   description="搜索 TwilightLog 的文章、专栏、相册与照片，支持多标签同时包含、日期筛选与排序。"
   canonical="/search"
@@ -99,7 +99,7 @@ const sortTags = (tags: string[]) =>
     background: transparent;
     font-size: 12px;
     letter-spacing: 0.06em;
-    color: rgba(26, 30, 32, 0.56);
+    color: var(--muted);
     transition:
       color 200ms ease,
       border-color 200ms ease;

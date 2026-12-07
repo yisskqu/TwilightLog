@@ -1,0 +1,93 @@
+---
+import MinimalSelect from "./MinimalSelect.astro";
+
+interface SortOption {
+  value: string;
+  label: string;
+}
+
+interface Props {
+  /** 区分页面筛选脚本约定的 data 属性前缀。 */
+  mode: "column" | "photo" | "album";
+  searchId: string;
+  searchPlaceholder: string;
+  sortId: string;
+  sortOptions: SortOption[];
+  tags?: string[];
+  class?: string;
+}
+
+const {
+  mode,
+  searchId,
+  searchPlaceholder,
+  sortId,
+  sortOptions,
+  tags = [],
+  class: className = "",
+} = Astro.props;
+
+const isAlbum = mode === "album";
+const rootAttrs = isAlbum
+  ? { "data-album-filter": "" }
+  : mode === "column"
+    ? { "data-column-filter": "" }
+    : { "data-filter-bar": "" };
+const inputAttrs = isAlbum ? { "data-album-q": "" } : { "data-filter-q": "" };
+const resetAttrs = isAlbum
+  ? { "data-album-reset": "" }
+  : mode === "column"
+    ? { "data-column-reset": "" }
+    : { "data-filter-reset": "" };
+const sortDataAttr = isAlbum ? "data-album-sort" : "data-filter-sort";
+---
+
+<section
+  class:list={["filter-bar", "archive-filter", className]}
+  aria-label="内容筛选"
+  {...rootAttrs}
+>
+  <div class="filter-row filter-row-search">
+    <div class="field grow search-field">
+      <label for={searchId}>搜索</label>
+      <input
+        id={searchId}
+        type="search"
+        placeholder={searchPlaceholder}
+        autocomplete="off"
+        {...inputAttrs}
+      />
+    </div>
+
+    <div class="archive-filter__actions">
+      <button type="button" class="btn ghost archive-filter__reset" {...resetAttrs}>重置</button>
+    </div>
+
+    <div class="field filter-sort archive-filter__sort">
+      <label for={sortId}>排序</label>
+      <MinimalSelect id={sortId} dataAttr={sortDataAttr} options={sortOptions} />
+    </div>
+  </div>
+
+  {
+    tags.length > 0 ? (
+      <div class="filter-row">
+        <div class="field grow">
+          <span class="archive-filter__label">标签</span>
+          <div class="tag-picker" role="group" aria-label="按标签筛选">
+            <button type="button" class="tag-toggle" data-filter-tag="*" aria-pressed="true">
+              全部
+            </button>
+            {tags.map((tag) => (
+              <button type="button" class="tag-toggle" data-filter-tag={tag} aria-pressed="false">
+                {tag}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    ) : null
+  }
+
+  <slot />
+</section>

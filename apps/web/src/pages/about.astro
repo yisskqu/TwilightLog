@@ -3,7 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
 <BaseLayout
-  home
+  footer="full"
   title="关于"
   description="关于 TwilightLog：一个把文字与影像并置的个人站点，记录技术、旅记与日常的慢思考。"
   canonical="/about"
@@ -87,7 +87,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     font-size: 14px;
     line-height: 2.05;
     letter-spacing: 0.01em;
-    color: rgba(26, 30, 32, 0.62);
+    color: var(--muted);
   }
 
   .about-mail {
@@ -134,7 +134,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     font-family: var(--font-mono);
     font-size: 10px;
     letter-spacing: 0.08em;
-    color: rgba(26, 30, 32, 0.68);
+    color: var(--muted);
   }
 
   @media (max-width: 860px) {

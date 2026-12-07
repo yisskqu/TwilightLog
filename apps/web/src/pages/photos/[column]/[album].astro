@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import AlbumPhotoViewer from "../../../components/AlbumPhotoViewer";
+import ArchiveFilterBar from "../../../components/ArchiveFilterBar.astro";
 import {
   listAlbumPhotos,
   listColumnAlbums,
@@ -50,7 +51,6 @@ const jsonLd = {
 ---
 
 <BaseLayout
-  home
   title={album.title}
   description={album.description || `${album.title} 相册。`}
   canonical={canonical}
@@ -75,34 +75,20 @@ const jsonLd = {
 
     {
       photos.length > 0 ? (
-        <section class="filter-bar album-filter" aria-label="照片筛选" data-album-filter>
-          <div class="filter-row album-filter__row">
-            <div class="field grow album-filter__search">
-              <label for="album-q">搜索</label>
-              <input
-                id="album-q"
-                type="search"
-                placeholder="标题、地点或标签"
-                autocomplete="off"
-                data-album-q
-              />
-            </div>
-            <div class="filter-actions album-filter__actions">
-              <button type="button" class="btn ghost" data-album-reset>重置</button>
-            </div>
-            <div class="field filter-sort album-filter__sort">
-              <label for="album-sort">排序</label>
-              <span class="select-wrap">
-                <select id="album-sort" data-album-sort>
-                  <option value="date-desc">拍摄时间 · 最新</option>
-                  <option value="date-asc">拍摄时间 · 最早</option>
-                  <option value="title-asc">名称 · A→Z</option>
-                </select>
-              </span>
-            </div>
-          </div>
+        <ArchiveFilterBar
+          mode="album"
+          class="album-filter"
+          searchId="album-q"
+          searchPlaceholder="标题、地点或标签"
+          sortId="album-sort"
+          sortOptions={[
+            { value: "date-desc", label: "拍摄时间 · 最新" },
+            { value: "date-asc", label: "拍摄时间 · 最早" },
+            { value: "title-asc", label: "名称 · A→Z" },
+          ]}
+        >
           <p class="album-filter__empty" data-album-empty hidden>没有符合条件的照片。</p>
-        </section>
+        </ArchiveFilterBar>
       ) : null
     }
 
@@ -200,7 +186,7 @@ const jsonLd = {
     margin: 0;
     font-size: 13px;
     letter-spacing: 0.02em;
-    color: rgba(34, 34, 34, 0.68);
+    color: var(--muted);
   }
 
   @media (max-width: 760px) {
@@ -254,6 +240,7 @@ const jsonLd = {
     reset.addEventListener("click", () => {
       query.value = "";
       sort.value = "date-desc";
+      sort.dispatchEvent(new Event("sync"));
       apply();
     });
 

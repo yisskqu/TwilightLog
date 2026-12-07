@@ -7,6 +7,7 @@ import type {
   SearchHit,
 } from "../lib/api";
 import { formatDate, imageSource } from "../lib/format";
+import CustomSelect from "./CustomSelect";
 import PhotoViewer from "./PhotoViewer";
 
 export type ExplorerItem = ArticleSummary | Album | PhotoSummary | SearchHit;
@@ -311,17 +312,13 @@ export default function Explorer({
           {!compact && typeFilter ? (
             <div className="field">
               <label htmlFor="explorer-type">类型</label>
-              <select
+              <CustomSelect
                 id="explorer-type"
                 value={config.type}
-                onChange={(event) => apply({ type: event.target.value })}
-              >
-                {TYPE_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
+                options={TYPE_OPTIONS}
+                onChange={(next) => apply({ type: next })}
+                ariaLabel="按类型筛选"
+              />
             </div>
           ) : null}
           {!compact ? (
@@ -348,16 +345,16 @@ export default function Explorer({
           ) : null}
           <div className={`field${compact ? " filter-sort explorer-sort" : ""}`}>
             <label htmlFor="explorer-sort">排序</label>
-            <span className="select-wrap">
-              <select
-                id="explorer-sort"
-                value={config.sort}
-                onChange={(event) => apply({ sort: event.target.value })}
-              >
-                <option value="latest">{compact ? "更新时间 · 最新" : "最新优先"}</option>
-                <option value="oldest">{compact ? "更新时间 · 最早" : "最早优先"}</option>
-              </select>
-            </span>
+            <CustomSelect
+              id="explorer-sort"
+              value={config.sort}
+              options={[
+                { value: "latest", label: compact ? "更新时间 · 最新" : "最新优先" },
+                { value: "oldest", label: compact ? "更新时间 · 最早" : "最早优先" },
+              ]}
+              onChange={(next) => apply({ sort: next })}
+              ariaLabel="排序方式"
+            />
           </div>
           <div className={`filter-actions${compact ? " explorer-actions" : ""}`}>
             <button type="button" className="btn ghost" onClick={reset} disabled={!activeFilters}>
@@ -371,20 +368,16 @@ export default function Explorer({
             {tagGroups.length > 1 ? (
               <div className="field">
                 <label htmlFor="explorer-scope">标签范围</label>
-                <select
+                <CustomSelect
                   id="explorer-scope"
                   value={tagScope}
-                  onChange={(event) => {
-                    setTagScope(event.target.value);
+                  options={tagGroups.map((group) => ({ value: group.key, label: group.label }))}
+                  onChange={(next) => {
+                    setTagScope(next);
                     if (config.tags.length) apply({ tags: [] });
                   }}
-                >
-                  {tagGroups.map((group) => (
-                    <option key={group.key} value={group.key}>
-                      {group.label}
-                    </option>
-                  ))}
-                </select>
+                  ariaLabel="标签范围"
+                />
               </div>
             ) : null}
             <div className="field grow">
@@ -421,13 +414,22 @@ export default function Explorer({
         <div className="empty-state">
           <strong>{emptyTitle}</strong>
           <span>{emptyText}</span>
-          {activeFilters ? (
-            <p style={{ marginTop: 16 }}>
+          <div className="empty-actions">
+            {activeFilters ? (
               <button type="button" className="btn" onClick={reset}>
                 清除筛选
               </button>
-            </p>
-          ) : null}
+            ) : (
+              <>
+                <a className="btn" href="/articles">
+                  浏览文章
+                </a>
+                <a className="btn ghost" href="/photos">
+                  浏览摄影
+                </a>
+              </>
+            )}
+          </div>
         </div>
       ) : null}
 

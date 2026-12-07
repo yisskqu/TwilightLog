@@ -1,7 +1,13 @@
 ---
+import "@fontsource/inter/latin-400.css";
+import "@fontsource/inter/latin-500.css";
+import "@fontsource/inter/latin-600.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
+import "lxgw-wenkai-webfont/lxgwwenkai-regular.css";
+import "lxgw-wenkai-webfont/lxgwwenkai-bold.css";
 import "../styles/global.css";
 import SiteHeader from "../components/SiteHeader.astro";
-import SiteFooter from "../components/SiteFooter.astro";
 import HomeFooter from "../components/HomeFooter.astro";
 
 interface Props {
@@ -12,10 +18,11 @@ interface Props {
   image?: string;
   noindex?: boolean;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  /** 首页等自定义整屏结构的页面，自行放置页脚。 */
   bare?: boolean;
   hideHeader?: boolean;
-  /** 采用首页的冷白画布样式（固定浅色、发丝线、复用首页页脚）。 */
-  home?: boolean;
+  /** full：五大主展厅使用的整屏页脚 + 主内容至少撑满一屏；compact：详情/专栏/404 紧凑页脚。 */
+  footer?: "full" | "compact";
 }
 
 const {
@@ -28,7 +35,7 @@ const {
   jsonLd,
   bare = false,
   hideHeader = false,
-  home = false,
+  footer = "compact",
 } = Astro.props;
 
 const site = Astro.site ?? new URL("https://www.twilightlog.com");
@@ -48,8 +55,7 @@ const structuredData = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href={canonicalUrl} />
     {noindex ? <meta name="robots" content="noindex, nofollow" /> : null}
-    <meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" />
 
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content="TwilightLog" />
@@ -63,21 +69,7 @@ const structuredData = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []
     <meta name="twitter:image" content={ogImage} />
 
     <script is:inline>
-      (function () {
-        try {
-          var stored = localStorage.getItem("twilightlog-theme");
-          var theme =
-            stored === "light" || stored === "dark"
-              ? stored
-              : window.matchMedia("(prefers-color-scheme: dark)").matches
-                ? "dark"
-                : "light";
-          document.documentElement.dataset.theme = theme;
-        } catch (error) {
-          document.documentElement.dataset.theme = "light";
-        }
-        document.documentElement.classList.add("js");
-      })();
+      document.documentElement.classList.add("js");
     </script>
 
     {
@@ -86,7 +78,7 @@ const structuredData = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []
       ))
     }
   </head>
-  <body class:list={[{ "is-bare": bare, "is-home": home }]}>
+  <body class:list={[{ "is-bare": bare }]}>
     {
       hideHeader ? null : (
         <>
@@ -95,40 +87,29 @@ const structuredData = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []
         </>
       )
     }
-    <main id="main">
+    <main id="main" class:list={[{ "main-full": !bare && footer === "full" }]}>
       <slot />
     </main>
     {
-      bare ? null : home ? (
-        <HomeFooter />
-      ) : (
+      bare ? null : (
         <>
-          <SiteFooter />
-          <button type="button" class="to-top" data-to-top aria-label="返回顶部">↑</button>
+          <HomeFooter compact={footer === "compact"} />
+          <button type="button" class="to-top" data-to-top aria-label="返回顶部">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path
+                d="M7 12V2M2.5 6.5 7 2l4.5 4.5"
+                stroke="currentColor"
+                stroke-width="1.25"
+                stroke-linecap="square"
+              />
+            </svg>
+          </button>
         </>
       )
     }
 
     <script is:inline>
       (function () {
-        var button = document.querySelector("[data-theme-toggle]");
-        if (button) {
-          button.addEventListener("click", function () {
-            var next =
-              document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-            document.documentElement.dataset.theme = next;
-            try {
-              localStorage.setItem("twilightlog-theme", next);
-            } catch (error) {
-              /* storage can be blocked */
-            }
-            button.setAttribute(
-              "aria-label",
-              next === "dark" ? "切换到浅色模式" : "切换到深色模式",
-            );
-          });
-        }
-
         var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         var revealItems = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
         var revealAll = function () {

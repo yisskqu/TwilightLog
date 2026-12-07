@@ -85,6 +85,13 @@ export async function getHomeAlbums(): Promise<HomeAlbums | null> {
   return getJSON<HomeAlbums>("/api/v1/home/albums");
 }
 
+/** Returns null when the API is unreachable so the home page can fall back to demo columns. */
+export async function getHomeArticleColumns(
+  pageSize = 6,
+): Promise<Page<ArticleColumn> | null> {
+  return getJSON<Page<ArticleColumn>>(withQuery("/api/v1/article-columns", { pageSize }));
+}
+
 export async function listArticleColumns(pageSize = 50): Promise<Page<ArticleColumn>> {
   return (
     (await getJSON<Page<ArticleColumn>>(
