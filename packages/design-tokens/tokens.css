@@ -1,0 +1,42 @@
+/*
+ * TwilightLog 共享设计 Token（公开站与管理后台单一事实来源）
+ * 纯白画布、深墨文字、1px 发丝线、零圆角、克制冷灰蓝、霞鹜文楷 + Inter + IBM Plex Mono。
+ */
+
+:root {
+  color-scheme: light;
+  --paper: #ffffff;
+  --paper-deep: #f5f7fa;
+  --surface: #ffffff;
+  --surface-soft: #f5f7fa;
+  --ink: #1a1e20;
+  --ink-body: #222222;
+  --ink-soft: #33383c;
+  /* #5c6469 在纯白背景上的对比度为 6.07:1，稳定达到 WCAG AA。 */
+  --muted: #5c6469;
+  --line: #1a1e20;
+  --line-soft: rgba(26, 30, 32, 0.12);
+  --line-strong: rgba(26, 30, 32, 0.34);
+  --accent: #5f7681;
+  --accent-deep: #4a636e;
+  --accent-soft: rgba(95, 118, 129, 0.1);
+  --accent-wash: rgba(95, 118, 129, 0.045);
+  --wash: var(--accent-wash);
+  --danger: #a3261c;
+  --success: #3f6b4f;
+  --radius: 0;
+
+  --font-display: "LXGW WenKai", "Iowan Old Style", "Palatino Linotype", Palatino,
+    "Songti SC", "Noto Serif SC", "Source Han Serif SC", serif;
+  --font-serif: var(--font-display);
+  --font-sans: "Inter", "LXGW WenKai", system-ui, -apple-system, "Segoe UI",
+    "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "IBM Plex Mono", "LXGW WenKai", ui-monospace, SFMono-Regular,
+    Consolas, "Liberation Mono", "PingFang SC", "Microsoft YaHei", monospace;
+
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-gallery: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
