@@ -47,3 +47,6 @@ Thumbs.db
 # Go build cache / binaries
 bin/
 *.exe
+
+# Uploaded prebuilt service binaries (see deployment notes)
+services/api/build-bin/

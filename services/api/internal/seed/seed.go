@@ -35,6 +35,8 @@ type Stats struct {
 type Options struct {
 	// BulkAlbumsPerColumn adds repeatable test albums to every photo column.
 	BulkAlbumsPerColumn int
+	// ForceMedia reprocesses bundled seed photographs even when derivatives exist.
+	ForceMedia bool
 }
 
 type seeder struct {
@@ -298,6 +300,186 @@ func articleSeedSpecs() []articleSpec {
 			id: seedUUID(2, 13), slug: "trashed-article", columnSlug: "tech",
 			title: "回收站里的文章", summary: "回收站内容不可见。",
 			body: "回收站正文。", tags: []string{"技术"}, daysAgo: 33, status: "trashed",
+		},
+		{
+			id: seedUUID(2, 14), slug: "kyoto-rain-seven-days", columnSlug: "travel",
+			title: "京都的雨，落了七天",
+			summary: "连续七天的雨，把京都走成了一条缓慢的线。",
+			body: `# 京都的雨，落了七天
+
+出发前查过天气，预报说一连七天有雨。我把它当成一件好事：雨天的京都，人少，光软，石板路会把招牌和灯笼揉成一片模糊的倒影。
+
+## 抵达
+
+飞机落地时已经入夜。从关西机场到京都站，haruka 的窗外一片漆黑，偶尔闪过的便利店像海面上的浮标。我把行李寄存在车站，先去吃了一碗乌冬。汤很清，葱花浮在表面，热气在玻璃上结了一层雾。
+
+> 旅行真正开始的时刻，往往不是落地，而是你第一次在陌生的街上不知道该往哪走。
+
+## 第一天：鸭川
+
+第二天清早，雨下得很细。鸭川的河滩上有人在跑步，有人撑着伞坐着发呆。水位比想象中高，河水是浅灰色，几只白鹭站在浅滩上，一动不动。
+
+我沿着河岸往北走，经过四条大桥、三条大桥，一直走到出町柳。沿途的樱花树只剩枝干，雨落在上面，顺着树皮往下淌。
+
+- 从七条走到出町柳，大约两小时
+- 中途可以在三条附近买一杯咖啡
+- 傍晚回到四条，桥上的风会明显变大
+
+## 雨里的寺院
+
+雨天的南禅寺几乎没有游客。三门下的木地板被雨水打湿，颜色很深，走近能闻到木头和陈年香火混在一起的味道。
+
+![雨后的寺院庭园](/images/article-temple.jpg)
+
+我在方丈庭园坐了很久。枯山水被雨淋成深色，石头之间的苔藓反而更绿。旁边一位老人一直在画速写，铅笔在纸上沙沙作响，那是整个院子里唯一持续的声音。
+
+### 水路阁
+
+从南禅寺往北，是明治年间修的水路阁。红砖拱门架在山谷里，雨水从砖缝里渗出来，长出一层暗绿色的青苔。
+
+站在拱门下往上看，能看到一线天。那天恰好有一队小学生经过，雨衣是明黄色的，在灰色的背景里非常醒目。
+
+## 一间旧书店
+
+第三天下午，在寺町通的一家旧书店里躲雨。店主是个很瘦的老人，正在用胶带修补一本昭和年间的摄影集。我翻到一本 1970 年代的京都写真，黑白的，街上的汽车还是方头方脑的样子。
+
+> 书店里没有音乐，只有雨声和翻页声。
+
+我买了一本薄薄的随笔集，封面已经泛黄。结账时老人问我从哪里来，我说中国。他点点头，说京都不大，慢慢走就好。
+
+## 离开之前
+
+第七天早上，雨终于停了。鸭川的水位退下去一些，河滩上有人开始铺野餐垫。我在桥上站了一会儿，把相机收进包里，没有拍最后一张照片。
+
+有些地方，你离开时才知道自己已经熟悉了它的声音：雨落在伞面上的声音，寺院木地板被踩响的声音，还有夜里便利店的自动门。
+
+---
+
+回程的 haruka 上，我又路过了那片漆黑。这次能看清一些东西了——远处零星的灯火，近处一闪而过的站台。七天里走过的路，在黑暗里连成一条线。`,
+			tags: []string{"旅记", "摄影", "京都"}, cover: true, daysAgo: 0, status: "published",
+		},
+		{
+			id: seedUUID(2, 15), slug: "night-walk-notes", columnSlug: "notes",
+			title: "夜行笔记：把城市当作一间暗房",
+			summary: "十一点以后出门，不带目的地走两小时。",
+			body: `# 夜行笔记：把城市当作一间暗房
+
+有一段时间，我习惯在晚上十一点以后出门，不带目的地走两小时。城市在这个时间会换一副面孔：白天被效率占据的街道，晚上变成了一个巨大的暗房，灯光在显影液里慢慢浮出来。
+
+## 光
+
+夜里的光是有层次的。便利店的白光是硬的，路灯的钠光是软的，商店打烊后残留的灯箱，像没关掉的电视。
+
+我更喜欢那些"不够亮"的地方：居民楼里一扇还亮着的窗，修车铺门口的一盏工作灯，天桥下面被货车挡住一半的招牌。
+
+> 白天拍照是在记录，夜里拍照更像是在打捞。
+
+- 把 ISO 提高，接受噪点
+- 找有反光的地面，雨后的柏油路是天然的镜子
+- 不要急着举起相机，先站一会儿，等眼睛适应
+
+![河边入夜的城市](/images/hero-dusk.jpg)
+
+## 声音
+
+夜里能听见白天听不见的声音：卷帘门拉下来的哗啦声，外卖电动车经过的电机声，还有远处某个窗口传出来的电视剧对白。
+
+有一次在桥上，我听见下面有人在练习萨克斯。曲子不完整，总是吹到同一个地方就停下来。我在桥上听了二十分钟，直到他收起乐器，骑车走了。
+
+## 人
+
+夜里的行人很少，因此每个出现的人都显得有故事。
+
+- 蹲在路边吃关东煮的年轻人
+- 把自行车锁在树下、自己坐在长椅上看手机的中年人
+- 在自动贩卖机前犹豫很久，最后什么也没买的女孩
+
+我不拍他们的脸。背影和侧影已经够了，夜色会补上剩下的部分。
+
+## 回程
+
+凌晨一点，街道开始有清洁车经过。便利店的灯依旧亮着，店员在补货，热柜发出低低的嗡鸣。
+
+走回家的最后一段路，路灯一盏一盏地往后退。我通常在这个时候把相机收起来，因为最好的画面往往不属于照片，而属于走完这段路之后，身体里留下的那点安静。`,
+			tags: []string{"生活", "夜行", "城市"}, cover: true, daysAgo: 2, status: "published",
+		},
+		{
+			id: seedUUID(2, 16), slug: "long-lived-static-site", columnSlug: "tech",
+			title: "长期维护一个静态站点：从构建到观测",
+			summary: "静态站点只解决了渲染，维护才是长期成本。",
+			body: `# 长期维护一个静态站点：从构建到观测
+
+静态站点最容易被误解的一点是：它只解决了"渲染"，没有解决"维护"。当内容开始增长、图片越来越多、部署频率变高时，真正花时间的往往是构建之外的环节。
+
+## 目录与构建
+
+我倾向于把站点拆成三层：内容、构建、边缘。内容层只负责产生数据，构建层把数据变成静态文件，边缘层只做缓存和分发。
+
+~~~bash
+pnpm install
+pnpm build
+~~~
+
+构建脚本应该保持幂等。同一个 commit，在任何一台机器上应该产出几乎一致的产物，否则缓存与回滚都会变得不可靠。
+
+### 构建时间
+
+当页面数量超过几百个之后，构建时间会从"可以忽略"变成"需要管理"：
+
+- 图片处理和压缩是最大的变量
+- 远程 API 请求必须设置超时与重试
+- 增量构建只适合部分场景，不要过早引入
+
+## 图片管线
+
+图片是静态站点里最容易被低估的部分。
+
+~~~go
+// 只生成真正会被使用的尺寸
+widths := []int{480, 960, 1440}
+for _, w := range widths {
+    if err := resize(src, w); err != nil {
+        return err
+    }
+}
+~~~
+
+经验是：先确定容器比例，再决定裁切方式。用横图填充竖版容器，无论 object-fit 怎么写，视觉上都会像被压扁。
+
+## 缓存与部署
+
+静态资源适合长缓存，HTML 适合短缓存。文件名带 hash 的资源可以设置一年，index.html 最好不超过几分钟。
+
+> 缓存不是性能优化，而是正确性问题。缓存策略错了，用户看到的可能是昨天的页面。
+
+部署时我会遵守两个原则：
+
+1. 先上传资源，再切换 HTML
+2. 保留至少两个历史版本，回滚只改一个软链接
+
+## 观测
+
+静态站点也需要观测，只是观测的对象不同：
+
+- 构建时长与失败率
+- 首屏指标（LCP、CLS）
+- 404 与 5xx 的比例
+- 证书到期时间
+
+~~~sql
+SELECT date_trunc('day', created_at) AS day, count(*)
+FROM page_views
+WHERE status >= 400
+GROUP BY 1
+ORDER BY 1 DESC;
+~~~
+
+这些指标不需要复杂的平台，一张每天更新的仪表盘就够了。关键是有人看，并且知道异常时该做什么。
+
+## 结语
+
+静态不是"少做事"，而是把复杂度挪到了构建和部署阶段。把这两段打磨好，站点才能安静地运行很久。`,
+			tags: []string{"技术", "前端", "运维"}, cover: true, daysAgo: 4, status: "published",
 		},
 	}
 }
@@ -660,23 +842,29 @@ func (s *seeder) upsertHomeAlbums(ctx context.Context, albumIDs []string) error 
 }
 
 func (s *seeder) ensureMedia(ctx context.Context, id, purpose string, variant int, width, height int) error {
-	var variantsRaw []byte
-	err := s.pool.QueryRow(ctx, `SELECT variants FROM media_assets WHERE id = $1`, id).Scan(&variantsRaw)
-	if err == nil {
-		var variants map[string]media.VariantInfo
-		_ = json.Unmarshal(variantsRaw, &variants)
-		for _, variant := range variants {
-			if _, statErr := s.backend.Stat(ctx, variant.Key); statErr == nil {
-				return nil
+	if !s.opts.ForceMedia {
+		var variantsRaw []byte
+		err := s.pool.QueryRow(ctx, `SELECT variants FROM media_assets WHERE id = $1`, id).Scan(&variantsRaw)
+		if err == nil {
+			var variants map[string]media.VariantInfo
+			_ = json.Unmarshal(variantsRaw, &variants)
+			for _, variant := range variants {
+				if _, statErr := s.backend.Stat(ctx, variant.Key); statErr == nil {
+					return nil
+				}
+				break
 			}
-			break
+		} else if !errors.Is(err, pgx.ErrNoRows) {
+			return fmt.Errorf("check seed media: %w", err)
 		}
-	} else if !errors.Is(err, pgx.ErrNoRows) {
-		return fmt.Errorf("check seed media: %w", err)
 	}
 
 	data := generatePNG(width, height, variant)
-	key := fmt.Sprintf("private/seed/%s.png", id)
+	mimeType, ext := "image/png", ".png"
+	if photo, ok := loadSeedPhoto(variant); ok {
+		data, mimeType, ext = photo, "image/jpeg", ".jpg"
+	}
+	key := fmt.Sprintf("private/seed/%s%s", id, ext)
 	if _, err := s.backend.Put(ctx, key, bytes.NewReader(data), 50<<20); err != nil {
 		return fmt.Errorf("store seed image: %w", err)
 	}
@@ -685,8 +873,8 @@ func (s *seeder) ensureMedia(ctx context.Context, id, purpose string, variant in
 		OwnerID:          s.ownerID,
 		Purpose:          purpose,
 		StorageKey:       key,
-		OriginalFilename: id + ".png",
-		MimeType:         "image/png",
+		OriginalFilename: id + ext,
+		MimeType:         mimeType,
 		FileSize:         int64(len(data)),
 		Status:           media.StatusUploading,
 	}
@@ -700,13 +888,14 @@ func (s *seeder) ensureMedia(ctx context.Context, id, purpose string, variant in
 		INSERT INTO media_assets (
 			id, owner_id, purpose, storage_key, original_filename, mime_type, file_size,
 			width, height, blurhash, status, master_key, exif, variants, processed_at
-		) VALUES ($1, $2, $3, $4, $5, 'image/png', $6, $7, $8, $9, 'ready', $10, $11::jsonb, $12::jsonb, now())
+		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'ready', $11, $12::jsonb, $13::jsonb, now())
 		ON CONFLICT (id) DO UPDATE SET storage_key = EXCLUDED.storage_key,
+		    original_filename = EXCLUDED.original_filename, mime_type = EXCLUDED.mime_type,
 		    file_size = EXCLUDED.file_size, width = EXCLUDED.width, height = EXCLUDED.height,
 		    blurhash = EXCLUDED.blurhash, status = 'ready', master_key = EXCLUDED.master_key,
 		    exif = EXCLUDED.exif, variants = EXCLUDED.variants, processed_at = now(),
 		    updated_at = now()
-	`, id, s.ownerID, purpose, key, asset.OriginalFilename, len(data),
+	`, id, s.ownerID, purpose, key, asset.OriginalFilename, asset.MimeType, len(data),
 		result.Width, result.Height, result.Blurhash, result.MasterKey,
 		string(exifRaw), string(variantsJSON))
 	if err != nil {
